@@ -8,6 +8,12 @@ export type OfficialTrigger = 'play' | 'enter' | 'death' | 'skill' | ResponseTri
 type ResponseTrigger = 'attack-core' | 'attack-unit' | 'enemy-enter' | 'enemy-spell' | 'enemy-targeted-spell' | 'enemy-attacking'
 export type OfficialEffect =
   | { readonly type: 'damage-unit'; readonly amount: number; readonly target: 'any' | 'own' | 'enemy'; readonly pierce?: boolean; readonly requiresShield?: boolean }
+  | { readonly type: 'draw-if-killed'; readonly amount: number }
+  | { readonly type: 'draw-by-deck-total'; readonly base: number; readonly divisor: number; readonly cap: number }
+  | { readonly type: 'draw-if-discarded-unit'; readonly amount: number }
+  | { readonly type: 'buff-if-discarded-attribute'; readonly attr: string; readonly amount: number }
+  | { readonly type: 'pierce-unit'; readonly target: 'own' }
+  | { readonly type: 'dispel-unit'; readonly target: 'any' }
   | { readonly type: 'damage-all-enemies'; readonly amount: number; readonly pierce: boolean }
   | { readonly type: 'destroy-unit'; readonly target: 'any' | 'own' | 'enemy' }
   | { readonly type: 'stun-unit'; readonly target: 'any' | 'own' | 'enemy' }
@@ -67,6 +73,7 @@ export interface OfficialUnit extends OfficialCardInstance {
   stealth: boolean
   stunned: boolean
   immune?: boolean
+  temporaryPierce?: boolean
   shield: number
 }
 
@@ -117,6 +124,8 @@ interface EffectFrame {
   deferredDeath: RuleTask[]
   cancelAttack: boolean
   cancelSpell?: boolean
+  discardedBySource?: Record<string, OfficialCardInstance[]>
+  killedBySource?: Record<string, string>
   choice: ChoiceFrame | null
 }
 

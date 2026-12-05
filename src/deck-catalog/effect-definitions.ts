@@ -206,11 +206,6 @@ export const initialEffectDefinitions: readonly InitialEffectDefinition[] = [
     trigger: 'skill', steps: [{ type: 'shield-all-own', amount: 2, excludeSource: false }],
   },
   {
-    cardId: 'initial:zhuyan', legacyName: '朱厌',
-    source: 'quote/临界·模块化·2D版.html:568 passive',
-    trigger: 'attack-core', steps: [{ type: 'pre-strike', amount: 1 }],
-  },
-  {
     cardId: 'initial:gonggong', legacyName: '共工',
     source: 'quote/临界·模块化·2D版.html:588 enter',
     trigger: 'enter', steps: [{ type: 'discard-hand', amount: 1 }],
@@ -338,7 +333,7 @@ export const initialEffectDefinitions: readonly InitialEffectDefinition[] = [
   {
     cardId: 'initial:lienyanbenxi', legacyName: '烈焰奔袭',
     source: 'quote/临界·模块化·2D版.html:565 effect',
-    trigger: 'play', steps: [{ type: 'buff-unit', target: 'own', attack: 1, health: 0, rush: true, attr: '朱雀' }],
+    trigger: 'play', steps: [{ type: 'buff-unit', target: 'own', attack: 1, health: 0, rush: true }],
   },
   {
     cardId: 'initial:mengzhang', legacyName: '青龙·孟章',
@@ -469,6 +464,36 @@ export const initialEffectDefinitions: readonly InitialEffectDefinition[] = [
     cardId: 'initial:bingfeng', legacyName: '冰封',
     source: 'quote/临界·模块化·2D版.html:598 trap.effect',
     trigger: 'enemy-attacking', steps: [{ type: 'stun-unit', target: 'enemy' }],
+  },
+  {
+    cardId: 'initial:chiyu', legacyName: '炽羽',
+    source: 'quote/临界·模块化·2D版.html:573 effect',
+    trigger: 'play', steps: [{ type: 'hand-cost', amount: 1, canPass: false, onSelect: [{ type: 'draw', amount: 2 }, { type: 'buff-if-discarded-attribute', attr: '朱雀', amount: 1 }] }],
+  },
+  {
+    cardId: 'initial:jueze', legacyName: '竭泽',
+    source: 'quote/临界·模块化·2D版.html:603 effect',
+    trigger: 'play', steps: [{ type: 'hand-cost', amount: 1, canPass: false, onSelect: [{ type: 'draw-by-deck-total', base: 30, divisor: 10, cap: 3 }] }],
+  },
+  {
+    cardId: 'initial:liejin', legacyName: '裂金',
+    source: 'quote/临界·模块化·2D版.html:612 effect',
+    trigger: 'play', steps: [{ type: 'damage-unit', target: 'enemy', amount: 5 }, { type: 'draw-if-killed', amount: 1 }],
+  },
+  {
+    cardId: 'initial:gengjin', legacyName: '庚金',
+    source: 'quote/临界·模块化·2D版.html:613 effect',
+    trigger: 'play', steps: [{ type: 'pierce-unit', target: 'own' }],
+  },
+  {
+    cardId: 'initial:jinghua', legacyName: '净化',
+    source: 'quote/临界·模块化·2D版.html:652 effect',
+    trigger: 'play', steps: [{ type: 'dispel-unit', target: 'any' }],
+  },
+  {
+    cardId: 'initial:liaoduan', legacyName: '了断',
+    source: 'quote/临界·模块化·2D版.html:676 effect',
+    trigger: 'play', steps: [{ type: 'hand-cost', amount: 1, canPass: false, onSelect: [{ type: 'draw', amount: 2 }, { type: 'draw-if-discarded-unit', amount: 1 }] }],
   },
 ]
 
