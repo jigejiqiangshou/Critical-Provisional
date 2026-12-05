@@ -440,7 +440,7 @@ export const supportedEffectAudits: readonly EffectAudit[] = [
     steps: { 'trap.effect': 'core-damaged:0:prevent-core-damage' },
   },
   {
-    // Both legacy paths check after either attack target. Zero discarded units keep the response covered.
+    // Human attacks check both targets. Legacy AI checks core attacks only.
     legacyName: '焰迹',
     cardId: 'initial:yanji',
     sourceDigest: '452499fd441f95d38fe4170280018c332dc31afe510fb98f690ed224a1c034bc',
@@ -456,5 +456,221 @@ export const supportedEffectAudits: readonly EffectAudit[] = [
     approvedDefinitions: [{ trigger: 'after-attack', steps: [{ type: 'damage-unit', target: 'own', amount: 3 }] }],
     fields: { kw: { kind: 'core', reference: 'kw' }, shield: { kind: 'core', reference: 'shield' }, overheat: { kind: 'effect', reference: 'after-attack:damage-unit' } },
     steps: {},
+  },
+  {
+    // Skill locks the source and registers +1 attack per friendly death for the turn.
+    legacyName: '火鸦',
+    cardId: 'initial:huoya',
+    sourceDigest: '6cb732cdb58ef42f315e37b1a2434cf2e4a5697a9637c9f5aa943b99b31d7032',
+    approvedDefinitions: [{ trigger: 'skill', steps: [{ type: 'register-death-attack-bonus', amount: 1 }] }],
+    fields: { skill: { kind: 'effect', reference: 'skill:register-death-attack-bonus' } },
+    steps: { 'skill.effect': 'skill:0:register-death-attack-bonus' },
+  },
+  {
+    // Its attack against the opposing core receives +2.
+    legacyName: '三足金乌',
+    cardId: 'initial:sanzujinwu',
+    sourceDigest: 'a88e22d6ed827171b0209d452804f09abfdf6e57a635c5b3332bdf5ae55da898',
+    approvedDefinitions: [{ trigger: 'attack-core', steps: [{ type: 'bonus-core-attack', amount: 2 }] }],
+    fields: { passive: { kind: 'effect', reference: 'attack-core:bonus-core-attack' }, kw: { kind: 'core', reference: 'kw' }, evolveFrom: { kind: 'core', reference: 'evolveFrom' }, evoStage: { kind: 'core', reference: 'evoStage' } },
+    steps: { passive: 'attack-core:0:bonus-core-attack' },
+  },
+  {
+    // Both legacy death handlers read the destroyed unit’s event. The highest-attack opposing unit is chosen automatically.
+    legacyName: '烬鸢',
+    cardId: 'initial:jinyuan',
+    sourceDigest: '561a45eb21fbc9c8fe873cf08ac1adbb593a3cc87e7030942731b455ade97a03',
+    approvedDefinitions: [{ trigger: 'death', steps: [{ type: 'damage-highest-enemy', amount: 2 }] }],
+    fields: { onEvent: { kind: 'effect', reference: 'death:damage-highest-enemy' }, kw: { kind: 'core', reference: 'kw' }, evolveFrom: { kind: 'core', reference: 'evolveFrom' }, evoStage: { kind: 'core', reference: 'evoStage' } },
+    steps: { 'onEvent.effect': 'death:0:damage-highest-enemy' },
+  },
+  {
+    // Its entry shields every other owned unit, excluding the source.
+    legacyName: '冰尉',
+    cardId: 'initial:bingwei',
+    sourceDigest: '9084c3eeb2526c313c4ef76e65b4c484034939d78dc1f4a0419586f91f0ed026',
+    approvedDefinitions: [{ trigger: 'enter', steps: [{ type: 'shield-all-own', amount: 1, excludeSource: true }] }],
+    fields: { enter: { kind: 'effect', reference: 'enter:shield-all-own' }, kw: { kind: 'core', reference: 'kw' }, evolveFrom: { kind: 'core', reference: 'evolveFrom' }, evoStage: { kind: 'core', reference: 'evoStage' } },
+    steps: { 'enter.0': 'enter:0:shield-all-own' },
+  },
+  {
+    // Mandatory entry result. An empty hand does not prevent deployment.
+    legacyName: '共工',
+    cardId: 'initial:gonggong',
+    sourceDigest: '00137ae67355fe837342e2805f9ddcf64afdff77118c43ade38d2cd471b20a9e',
+    approvedDefinitions: [{ trigger: 'enter', steps: [{ type: 'discard-hand', amount: 1 }] }],
+    fields: { enter: { kind: 'effect', reference: 'enter:discard-hand' }, kw: { kind: 'core', reference: 'kw' }, shield: { kind: 'core', reference: 'shield' } },
+    steps: { 'enter.0': 'enter:0:discard-hand' },
+  },
+  {
+    // The skill draws without AP. Separate per-turn skill and same-name deployment limits apply.
+    legacyName: '白泽',
+    cardId: 'initial:baize',
+    sourceDigest: 'c23d047c5a593cdb34a3b6630bf2a383d5e78266011677b4c0703a874c4c181f',
+    approvedDefinitions: [{ trigger: 'skill', steps: [{ type: 'draw', amount: 1 }] }],
+    fields: { skill: { kind: 'effect', reference: 'skill:draw' }, once: { kind: 'core', reference: 'once' } },
+    steps: { 'skill.effect': 'skill:0:draw' },
+  },
+  {
+    // The legacy human picker permits all owned units, including units outside 白虎.
+    legacyName: '庚金',
+    cardId: 'initial:gengjin',
+    sourceDigest: '44c60f05caf5f449ae15002c964efd94290cfa8bb9da47d69a24b8c5b54323a7',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'pierce-unit', target: 'own' }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:pierce-unit' }, once: { kind: 'core', reference: 'once' } },
+    steps: { effect: 'play:0:pierce-unit' },
+  },
+  {
+    // The optional recovery can target any card in own discard.
+    legacyName: '溯源',
+    cardId: 'initial:suyuan',
+    sourceDigest: 'cb7a9dbe4e896bbbc669f98bdda1c080f56dfaae20e1e9921a46f71de1ee03ec',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'recover-discard', canPass: true, amount: 1 }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:recover-discard' }, once: { kind: 'core', reference: 'once' } },
+    steps: { effect: 'play:0:recover-discard' },
+  },
+  {
+    // Stun and then damage one opposing unit.
+    legacyName: '缚龙索',
+    cardId: 'initial:fulongsuo',
+    sourceDigest: '90e599fb57b85064f7bd44af8288dc9996953892d4498256f536c500c8b0c1b1',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'stun-unit', target: 'enemy' }, { type: 'damage-unit', target: 'enemy', amount: 2 }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:stun-unit' }, once: { kind: 'core', reference: 'once' } },
+    steps: { 'effect.0': 'play:0:stun-unit', 'effect.1': 'play:1:damage-unit' },
+  },
+  {
+    // Pay life, shield one owned unit, then offer the private look choice.
+    legacyName: '血涟',
+    cardId: 'initial:xuelian',
+    sourceDigest: '2698134659a976bb8b89fe855ba4a52f5620922bfec6613ddda2006d1489c7c0',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'pay-life', amount: 3 }, { type: 'shield-unit', target: 'own', amount: 3 }, { type: 'look-pick', canPass: true, top: 8, kind: 'unit', attr: '玄武' }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:pay-life' } },
+    steps: { 'effect.0': 'play:0:pay-life', 'effect.1': 'play:1:shield-unit', 'effect.2': 'play:2:look-pick' },
+  },
+  {
+    // Both steps apply to the same owned unit.
+    legacyName: '春雨',
+    cardId: 'initial:chunyu',
+    sourceDigest: 'b20000c4bf466b9dbb68279e384b5f657a348d53924e9957fbd910a0cf2e748a',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'buff-unit', target: 'own', attack: 1, health: 1 }, { type: 'shield-unit', target: 'own', amount: 1 }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:buff-unit' }, once: { kind: 'core', reference: 'once' } },
+    steps: { 'effect.0': 'play:0:buff-unit', 'effect.1': 'play:1:shield-unit' },
+  },
+  {
+    // Both legacy pages clear the attack bonus at turn end and retain the actual HP added.
+    legacyName: '木甲',
+    cardId: 'initial:mujia',
+    sourceDigest: '51a5a6d522a0d3aa0909aa29963b6063bcea4ac65228f039e83ad14bd5ad9f4e',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'buff-unit', target: 'own', attack: 3, health: 3 }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:buff-unit' }, once: { kind: 'core', reference: 'once' } },
+    steps: { effect: 'play:0:buff-unit' },
+  },
+  {
+    // Both legacy pages clear the attack bonus at turn end and retain the actual HP added.
+    legacyName: '青翠',
+    cardId: 'initial:qingcui',
+    sourceDigest: '7abcd98a459758bf135daeeb3739aab23efc83c409e374e2d9e3d4f6238b54c9',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'buff-unit', target: 'own', attack: 2, health: 2 }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:buff-unit' }, once: { kind: 'core', reference: 'once' } },
+    steps: { effect: 'play:0:buff-unit' },
+  },
+  {
+    // On activation, count complete groups of three ice cards. Both legacy pages retain actual HP when the displayed buff expires.
+    legacyName: '筑堤',
+    cardId: 'initial:zhudi',
+    sourceDigest: '4f6a87ca8b933f1cb0ae677eb80a1aa23e2845a0526b5bd9f0d7d3483f980c2c',
+    approvedDefinitions: [{ trigger: 'skill', steps: [{ type: 'ice-buff-source', per: 3, attack: 2, health: 2 }] }],
+    fields: { skill: { kind: 'effect', reference: 'skill:ice-buff-source' }, kw: { kind: 'core', reference: 'kw' }, evolveFrom: { kind: 'core', reference: 'evolveFrom' }, evoStage: { kind: 'core', reference: 'evoStage' } },
+    steps: { 'skill.effect': 'skill:0:ice-buff-source' },
+  },
+  {
+    // One unit may be chosen from the top five with the private selection panel.
+    legacyName: '焰羽',
+    cardId: 'initial:yanyu',
+    sourceDigest: '5f460227e3989b4c9a042983dd08f8055837bce463ccd18d8ed0c1e04595a156',
+    approvedDefinitions: [{ trigger: 'enter', steps: [{ type: 'look-pick', canPass: true, top: 5, kind: 'unit' }] }],
+    fields: { enter: { kind: 'effect', reference: 'enter:look-pick' } },
+    steps: { 'enter.0': 'enter:0:look-pick' },
+  },
+  {
+    // No kind filter applies to this optional look, so aces are eligible.
+    legacyName: '星火',
+    cardId: 'initial:xinghuo',
+    sourceDigest: '6dc7853b59491ba2455c34c0ac1173a6ab5d2a6f65954c256b3f564211c95680',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'look-pick', canPass: true, top: 3 }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:look-pick' } },
+    steps: { 'effect.0': 'play:0:look-pick' },
+  },
+  {
+    // The optional look exposes the top eight privately and accepts only units.
+    legacyName: '整备',
+    cardId: 'initial:zhengbei',
+    sourceDigest: 'ba2ee7c484bcb23da555153a50f7a43a98cc987c77e5b3fe767ed0dc1243d029',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'look-pick', canPass: true, top: 8, kind: 'unit' }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:look-pick' }, once: { kind: 'core', reference: 'once' } },
+    steps: { 'effect.0': 'play:0:look-pick' },
+  },
+  {
+    // Pay the full discard before settling the result.
+    legacyName: '烽火令',
+    cardId: 'initial:fenghuoling',
+    sourceDigest: 'd2283ced99e798df37a4be553ccda9a7c29f4919768ac642233b99206aacae48',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'hand-cost', amount: 1, canPass: false, onSelect: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'unit', attr: '朱雀' }] }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:hand-cost' } },
+    steps: { 'effect.0': 'play:0:hand-cost', 'effect.1': 'play:0.0:search-deck' },
+  },
+  {
+    // Pay the full discard before settling the result.
+    legacyName: '寒渊',
+    cardId: 'initial:hanyuan',
+    sourceDigest: 'd434bb1581599796387e627803bfa06b29cc602c669a0955d50330b57b2d206f',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'hand-cost', amount: 2, canPass: false, onSelect: [{ type: 'search-deck', canPass: true, amount: 2, kind: 'unit', attr: '玄武' }] }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:hand-cost' } },
+    steps: { 'effect.0': 'play:0:hand-cost', 'effect.1': 'play:0.0:search-deck' },
+  },
+  {
+    // Pay the full discard before settling the result.
+    legacyName: '渊引',
+    cardId: 'initial:yuanyin',
+    sourceDigest: '6dbd9fdf020d9967b74c2b99ff1cd540b0815a4a1e69c42ff29b89cfd5310199',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'hand-cost', amount: 2, canPass: false, onSelect: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'unit', attr: '玄武' }] }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:hand-cost' } },
+    steps: { 'effect.0': 'play:0:hand-cost', 'effect.1': 'play:0.0:search-deck' },
+  },
+  {
+    // Pay the full discard before settling the result.
+    legacyName: '虎符',
+    cardId: 'initial:hufu',
+    sourceDigest: 'a8c1a3c7f1923dc43b13c75b2a08b7fa8cb39bdd2ddc2da77996f8a8f2b5c5bb',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'hand-cost', amount: 1, canPass: false, onSelect: [{ type: 'look-pick', canPass: true, top: 8, kind: 'unit', attr: '白虎' }] }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:hand-cost' } },
+    steps: { 'effect.0': 'play:0:hand-cost', 'effect.1': 'play:0.0:look-pick' },
+  },
+  {
+    // Pay the full discard before settling the result.
+    legacyName: '移栽',
+    cardId: 'initial:yizai',
+    sourceDigest: '4d2981a5bce114dbb8b676d0a47af8375bda75da6440870e227c77f45cf6684e',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'hand-cost', amount: 1, canPass: false, onSelect: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'unit', attr: '青龙' }] }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:hand-cost' } },
+    steps: { 'effect.0': 'play:0:hand-cost', 'effect.1': 'play:0.0:search-deck' },
+  },
+  {
+    // Pay the full discard before settling the result.
+    legacyName: '回流',
+    cardId: 'initial:huiliu',
+    sourceDigest: '70b148188fe267de4e34ca89bcb847473973a1ccd6f69222dd8764d5f7eeb60a',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'lock-own-attacks' }, { type: 'hand-cost', amount: 2, canPass: false, onSelect: [{ type: 'recover-discard', canPass: true, amount: 1 }] }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:hand-cost' }, once: { kind: 'core', reference: 'once' }, selfAttackLock: { kind: 'effect', reference: 'play:lock-own-attacks' } },
+    steps: { 'effect.0': 'play:1:hand-cost', 'effect.1': 'play:1.0:recover-discard' },
+  },
+  {
+    // Pay the full discard before settling the result.
+    legacyName: '竭泽',
+    cardId: 'initial:jueze',
+    sourceDigest: 'f56b3f63d48d09815fe729939e5c160d5762ec4eb1de007471ef79d3d763e0c8',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'hand-cost', amount: 1, canPass: false, onSelect: [{ type: 'draw-by-deck-total', base: 30, divisor: 10, cap: 3 }] }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:hand-cost' }, once: { kind: 'core', reference: 'once' } },
+    steps: { 'effect.0': 'play:0:hand-cost', 'effect.1': 'play:0.0:draw-by-deck-total' },
   },
 ]
