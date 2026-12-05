@@ -75,3 +75,24 @@ it.each(['attacked', 'stunned'] as const)('烈焰奔袭 does not permit an alrea
   expect(officialRules.resolveAction({ state: result.state, snapshot, seat: 'A', random: () => 0,
     action: { type: 'attack', attackerId: 'unit', targetId: 'core:B' } })).toMatchObject({ kind: 'rejected', reason: 'attacker-unavailable' })
 })
+
+it('焚天 uses its own source and locks that unit without damaging an opposing unit', () => {
+  const skill = initialEffectDefinitions.find(item => item.legacyName === '朱雀·陵光' && item.trigger === 'skill')!
+  const cards: Card[] = [
+    { id: skill.cardId, name: skill.legacyName, kind: 'unit', flagship: true,
+      data: { health: 9, skill: { id: '焚天', lock: true }, effects: [{ trigger: skill.trigger, steps: skill.steps }] } },
+  ]
+  const snapshot = createOfficialSnapshot({ id: 'self-skill', rulesVersion: OFFICIAL_RULES_VERSION, cards, presets: [] })
+  const a = createOfficialSeatState(), b = createOfficialSeatState()
+  const unit: OfficialUnit = { id: 'source', cardId: skill.cardId, hp: 9, canAttack: true, attacked: false,
+    skillUsed: false, skillLock: false, attackBonus: 0, deathAttackBonus: 0, stealth: false, stunned: false, shield: 0 }
+  a.board = [unit]
+  b.board = [{ ...unit, id: 'enemy' }]
+  const state: OfficialMatchState = { seatOrder: ['A', 'B'], seats: { A: a, B: b }, turn: 7,
+    finale: null, battleMode: false, effect: null }
+  const result = officialRules.resolveAction({ state, snapshot, seat: 'A', random: () => 0,
+    action: { type: 'activate-skill', sourceId: 'source', skillId: '焚天' } })
+  if (result.kind !== 'active') throw new Error('Expected settled skill')
+  expect(result.state.seats.A.board[0]).toMatchObject({ hp: 4, skillLock: true })
+  expect(result.state.seats.B.board[0]).toMatchObject({ hp: 9, skillLock: false })
+})
