@@ -630,7 +630,8 @@ it.each(['cast', 'target', 'pass'] as const)('settles cast and targeted spell re
     action: { type: 'play-card', cardId: 'spell', targets: ['victim'] } })
   if (offer.kind !== 'accepted' || offer.match.progress.kind !== 'waiting') throw new Error('expected cast response')
   expect(offer.match.progress.decision.choices.candidates.map(candidate => candidate.id)).toEqual(['cast'])
-  expect(offer.match.state.seats.A.discard.map(card => card.id)).toEqual(['spell'])
+  expect(offer.match.state.seats.A.hand).toEqual([])
+  expect(offer.match.state.seats.A.discard).toEqual([])
   core.confirm(offer)
 
   const response = core.propose({ kind: 'decision', seat: 'B', expectedRevision: 1, decisionId: offer.match.progress.decision.id,
@@ -638,17 +639,20 @@ it.each(['cast', 'target', 'pass'] as const)('settles cast and targeted spell re
   if (response.kind !== 'accepted') throw new Error('expected cast response to settle')
   if (branch === 'cast') {
     expect(response.match.progress.kind).toBe('active')
+    expect(response.match.state.seats.A.discard.map(card => card.id)).toEqual(['spell'])
     expect(response.match.state.seats.B.board[0].hp).toBe(8)
     expect(response.match.state.seats.B.facedown.map(card => card.id)).toEqual(['target'])
     return
   }
   if (response.match.progress.kind !== 'waiting') throw new Error('expected targeted response')
+  expect(response.match.state.seats.A.discard).toEqual([])
   expect(response.match.progress.decision.choices.candidates.map(candidate => candidate.id)).toEqual(['target'])
   core.confirm(response)
   const result = core.propose({ kind: 'decision', seat: 'B', expectedRevision: 2, decisionId: response.match.progress.decision.id,
     answer: branch === 'target' ? { kind: 'select', candidateIds: ['target'] } : { kind: 'pass' } })
   if (result.kind !== 'accepted') throw new Error('expected spell to settle')
   expect(result.match.progress.kind).toBe('active')
+  expect(result.match.state.seats.A.discard.map(card => card.id)).toEqual(['spell'])
   expect(result.match.state.seats.B.board[0].hp).toBe(branch === 'target' ? 8 : 3)
   expect(result.match.state.seats.B.facedown.map(card => card.id)).toEqual(branch === 'target' ? ['cast'] : ['cast', 'target'])
 })
