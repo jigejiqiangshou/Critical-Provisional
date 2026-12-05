@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { MatchCore } from '../../src/match/core'
 import { initialEffectDefinitions } from '../../src/deck-catalog/effect-definitions'
 import { coreTargetId, createOfficialSeatState, createOfficialSnapshot, officialRules, OFFICIAL_RULES_VERSION } from '../../src/match/rules'
-import type { OfficialMatchState, OfficialUnit } from '../../src/match/rules'
+import type { JsonValue, OfficialMatchState, OfficialUnit } from '../../src/match/rules'
 import type { Card, Release } from '../../src/deck-catalog/catalog'
 
 function definition(name: string) {
@@ -213,7 +213,7 @@ describe('partial T045 definitions: core settlement samples', () => {
       else expect(result.state.seats.B.board[0]).toMatchObject({ hp: 9, shield: 5 })
     }
   })
-  it('朱厌 core pre-strike bypasses shield and a lethal pre-strike suppresses the normal hit', () => {
+  it('朱厌 hits a shielded core only with its regular damage', () => {
     const entries = initialEffectDefinitions.filter(item => item.legacyName === '朱厌')
     const card: Card = { id: entries[0].cardId, name: '朱厌', kind: 'unit', flagship: false,
       data: { attack: 5, health: 4, effects: entries.map(entry => ({ trigger: entry.trigger, steps: entry.steps })) } }
@@ -226,11 +226,10 @@ describe('partial T045 definitions: core settlement samples', () => {
         finale: null, battleMode: false, effect: null }
       const result = officialRules.resolveAction({ state, snapshot: createOfficialSnapshot(release), seat: 'A',
         random: () => 0, action: { type: 'attack', attackerId: 'attacker', targetId: coreTargetId('B') } })
-      expect(['active', 'ended']).toContain(result.kind)
-      if (result.kind !== 'active' && result.kind !== 'ended') throw new Error('expected settlement')
-      expect(result.state.seats.B.hp).toBe(hp - 1)
-      expect(result.state.seats.B.coreShield).toBe(hp === 1 ? 10 : 5)
-      expect(result.events.filter(event => event.type === 'rule-event' && event.name === 'core-damaged')).toHaveLength(hp === 1 ? 1 : 2)
+      if (result.kind !== 'active') throw new Error('expected shield to absorb the regular hit')
+      expect(result.state.seats.B.hp).toBe(hp)
+      expect(result.state.seats.B.coreShield).toBe(5)
+      expect(result.events.filter(event => event.type === 'rule-event' && event.name === 'core-damaged')).toHaveLength(1)
     }
   })
   it.each(['朱厌', '金乌'])('镇岳 cancels %s attack including its pre-strike or bonus', name => {
@@ -562,4 +561,94 @@ it.each([[0, 0], [3, 0], [5, 1]])('北冥之渊 locks next AP with ownTurn %i to
   const again = officialRules.resolveAction({ state: immune.state, snapshot, seat: 'A', random: () => 0, action: { type: 'end-turn' } })
   if (again.kind !== 'active') throw new Error('expected B turn again')
   expect(again.state.seats.B.lockImmune).toBe(false)
+})
+
+it.each([true, false])('commits the deployment response ahead of the saved entry choice (flip: %s)', async flip => {
+  const entry = definition('焰羽')
+  const response = definition('虎啸')
+  const cards: Card[] = [
+    { id: entry.cardId, name: entry.legacyName, kind: 'unit', flagship: false,
+      data: { health: 3, effects: [{ trigger: entry.trigger, steps: entry.steps }] } },
+    { id: response.cardId, name: response.legacyName, kind: 'trap', flagship: false,
+      data: { effects: [{ trigger: response.trigger, steps: response.steps }] } },
+  ]
+  const snapshot = createOfficialSnapshot({ id: 'saved-entry', rulesVersion: OFFICIAL_RULES_VERSION, cards, presets: [] })
+  const a = createOfficialSeatState(['first', 'second'].map(id => ({ id, cardId: entry.cardId })))
+  const b = createOfficialSeatState()
+  a.hand = [{ id: 'deployed', cardId: entry.cardId }]
+  b.facedown = [{ id: 'response', cardId: response.cardId }]
+  const state: OfficialMatchState = { seatOrder: ['A', 'B'], seats: { A: a, B: b }, turn: 2,
+    finale: null, battleMode: false, effect: null }
+  const core = await MatchCore.create({ rules: officialRules, snapshot, state, activeSeat: 'A',
+    random: { kind: 'recorded', inputs: [], consumed: 0 } })
+  const offer = core.propose({ kind: 'action', seat: 'A', expectedRevision: 0,
+    action: { type: 'play-card', cardId: 'deployed' } })
+  if (offer.kind !== 'accepted' || offer.match.progress.kind !== 'waiting') throw new Error('expected response')
+  expect(offer.match.progress.decision.owner).toBe('B')
+  expect(offer.events.filter(event => event.type === 'effect-decision' && event.stage === 'offered')).toHaveLength(1)
+  expect(offer.events).toContainEqual(expect.objectContaining({ name: 'cards-looked', privateTo: 'A' }))
+  core.confirm(offer)
+
+  const restored = await MatchCore.restore({ rules: officialRules, snapshot, match: JSON.parse(JSON.stringify(core.read())) })
+  const responseResult = restored.propose({ kind: 'decision', seat: 'B', expectedRevision: 1, decisionId: offer.match.progress.decision.id,
+    answer: flip ? { kind: 'select', candidateIds: ['response'] } : { kind: 'pass' } })
+  if (responseResult.kind !== 'accepted' || responseResult.match.progress.kind !== 'waiting') throw new Error('expected restored entry choice')
+  expect(responseResult.match.state.seats.A.board).toHaveLength(flip ? 0 : 1)
+  expect(responseResult.match.state.seats.B.facedown).toHaveLength(flip ? 0 : 1)
+  expect(responseResult.match.progress.decision.owner).toBe('A')
+  expect(responseResult.match.progress.decision.choices.candidates.map(candidate => candidate.id)).toEqual(['first', 'second'])
+  expect(responseResult.events).not.toContainEqual(expect.objectContaining({ name: 'cards-looked' }))
+  restored.confirm(responseResult)
+
+  const result = restored.propose({ kind: 'decision', seat: 'A', expectedRevision: 2, decisionId: responseResult.match.progress.decision.id,
+    answer: { kind: 'select', candidateIds: ['second'] } })
+  if (result.kind !== 'accepted') throw new Error('expected completed entry')
+  expect(result.match.progress.kind).toBe('active')
+  expect(result.match.state.seats.A.hand.map(card => card.id)).toEqual(['second'])
+})
+
+it.each(['cast', 'target', 'pass'] as const)('settles cast and targeted spell responses before damage (%s)', async branch => {
+  const spell = definition('离火')
+  const cast = definition('招摇')
+  const target = definition('寒鉴')
+  const cards: Card[] = [spell, cast, target].map(item => ({
+    id: item.cardId, name: item.legacyName, kind: item === spell ? 'spell' : 'trap', flagship: false,
+    data: { effects: [{ trigger: item.trigger, steps: item.steps as unknown as JsonValue }] },
+  }))
+  cards.push({ id: 'victim', name: 'victim', kind: 'unit', flagship: false, data: { health: 8 } })
+  const snapshot = createOfficialSnapshot({ id: 'spell-response', rulesVersion: OFFICIAL_RULES_VERSION, cards, presets: [] })
+  const a = createOfficialSeatState()
+  const b = createOfficialSeatState()
+  a.hand = [{ id: 'spell', cardId: spell.cardId }]
+  b.board = [{ ...unit('victim', 'victim'), hp: 8 }]
+  b.facedown = [{ id: 'cast', cardId: cast.cardId }, { id: 'target', cardId: target.cardId }]
+  const state: OfficialMatchState = { seatOrder: ['A', 'B'], seats: { A: a, B: b }, turn: 2,
+    finale: null, battleMode: false, effect: null }
+  const core = await MatchCore.create({ rules: officialRules, snapshot, state, activeSeat: 'A',
+    random: { kind: 'recorded', inputs: [], consumed: 0 } })
+  const offer = core.propose({ kind: 'action', seat: 'A', expectedRevision: 0,
+    action: { type: 'play-card', cardId: 'spell', targets: ['victim'] } })
+  if (offer.kind !== 'accepted' || offer.match.progress.kind !== 'waiting') throw new Error('expected cast response')
+  expect(offer.match.progress.decision.choices.candidates.map(candidate => candidate.id)).toEqual(['cast'])
+  expect(offer.match.state.seats.A.discard.map(card => card.id)).toEqual(['spell'])
+  core.confirm(offer)
+
+  const response = core.propose({ kind: 'decision', seat: 'B', expectedRevision: 1, decisionId: offer.match.progress.decision.id,
+    answer: branch === 'cast' ? { kind: 'select', candidateIds: ['cast'] } : { kind: 'pass' } })
+  if (response.kind !== 'accepted') throw new Error('expected cast response to settle')
+  if (branch === 'cast') {
+    expect(response.match.progress.kind).toBe('active')
+    expect(response.match.state.seats.B.board[0].hp).toBe(8)
+    expect(response.match.state.seats.B.facedown.map(card => card.id)).toEqual(['target'])
+    return
+  }
+  if (response.match.progress.kind !== 'waiting') throw new Error('expected targeted response')
+  expect(response.match.progress.decision.choices.candidates.map(candidate => candidate.id)).toEqual(['target'])
+  core.confirm(response)
+  const result = core.propose({ kind: 'decision', seat: 'B', expectedRevision: 2, decisionId: response.match.progress.decision.id,
+    answer: branch === 'target' ? { kind: 'select', candidateIds: ['target'] } : { kind: 'pass' } })
+  if (result.kind !== 'accepted') throw new Error('expected spell to settle')
+  expect(result.match.progress.kind).toBe('active')
+  expect(result.match.state.seats.B.board[0].hp).toBe(branch === 'target' ? 8 : 3)
+  expect(result.match.state.seats.B.facedown.map(card => card.id)).toEqual(branch === 'target' ? ['cast'] : ['cast', 'target'])
 })

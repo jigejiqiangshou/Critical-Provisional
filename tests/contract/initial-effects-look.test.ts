@@ -41,9 +41,9 @@ it.each(['焰羽', '星火', '整备'])('%s chooses within the private top cards
     if (pending.progress.kind !== 'waiting') throw new Error('expected choice')
     const choices = pending.progress.decision.choices
     expect(choices.visibility).toBe('owner')
-    expect(choices.canPass).toBe(false)
+    expect(choices.canPass).toBe(true)
     expect(choices.candidates.map(candidate => candidate.id)).not.toContain(`deck-${step.top}`)
-    expect(choices.candidates.map(candidate => candidate.id)).not.toContain('deck-2')
+    expect(choices.candidates.map(candidate => candidate.id).includes('deck-2')).toBe(!step.kind)
     if (step.kind === 'unit') expect(choices.candidates.map(candidate => candidate.id)).not.toContain('deck-1')
     expect(JSON.stringify(projectOfficialMatch(pending, snapshot, { type: 'spectator' }))).not.toContain('deck-0')
     const selection = core.propose({ kind: 'decision', seat: 'A', expectedRevision: 1,

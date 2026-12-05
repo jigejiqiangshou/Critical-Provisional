@@ -31,7 +31,11 @@ it.each([
     action: skill ? { type: 'activate-skill', sourceId: 'source', skillId: 'skill', targets: [target] }
       : { type: 'play-card', cardId: 'source', targets: [target] } })
   expect(invoke('enemy').kind).toBe('rejected')
-  if (name === '烈焰奔袭') expect(invoke('wrong-attr').kind).toBe('rejected')
+  if (name === '烈焰奔袭') {
+    const allied = invoke('wrong-attr')
+    if (allied.kind !== 'active') throw new Error('expected legacy friendly target to be valid')
+    expect(allied.state.seats.A.board[1]).toMatchObject({ attackBonus: attack, canAttack: true })
+  }
   const result = invoke('own')
   expect(result.kind).toBe('active')
   if (result.kind !== 'active') throw new Error('expected settlement')
