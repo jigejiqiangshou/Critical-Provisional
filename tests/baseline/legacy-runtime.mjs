@@ -266,6 +266,9 @@ const setup = `
       case 'playAiCard':
         _v6PlayOne(G.ai, G.player, G.ai.hand[args[0]])
         break
+      case 'abandonDeckPanel':
+        abandonDeckPanel()
+        break
       case 'chooseRecovery':
         G.deckPanel.picked = [args[0]]
         confirmDeckPanel()

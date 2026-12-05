@@ -31,3 +31,13 @@ it.each(['2d', '3d'] as const)('%s: AI 兑换 requires a pulse already in grave,
   expect(names(eligible.hand)).toEqual(['兑换'])
   expect(names(eligible.grave)).toEqual(['离火', '毕方'])
 })
+
+it.each(['2d', '3d'] as const)('%s: player can abandon 兑换 when only itself is eligible', async edition => {
+  const run = await captureLegacyScenario(edition, {
+    initial: { ...deployment, phase: 'player-main', seats: { A: { hand: ['兑换'] }, B: {} } },
+    steps: [{ action: { name: 'playCard', args: [0] } }, { action: { name: 'abandonDeckPanel' } }],
+  }) as ExchangeRun
+  expect(names(run.steps[0].state.recoveryCandidates!)).toEqual(['兑换'])
+  expect(names(run.steps[1].state.seats.A.hand)).toEqual([])
+  expect(names(run.steps[1].state.seats.A.grave)).toEqual(['兑换'])
+})
