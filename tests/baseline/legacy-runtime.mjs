@@ -118,7 +118,9 @@ const setup = `
   function observe(name, args, project) {
     const original = window[name]
     window[name] = function (...input) {
-      const event = { event: name, ...args(...input) }
+      const data = args(...input)
+      if (data === null) return original.apply(this, input)
+      const event = { event: name, ...data }
       trace.push(event)
       const result = original.apply(this, input)
       if (project) Object.assign(event, project(result, ...input))
@@ -137,11 +139,11 @@ const setup = `
     (_, p, u) => ({ hpAfter: u.hp }))
   observe('damageCore', (p, amount) => ({ seat: seatOf(p), amount, hpBefore: p.hp }),
     (_, p) => ({ hpAfter: p.hp }))
-  observe('resolveTrap', (p, effect) => ({
+  observe('resolveTrap', (p, effect) => effect.type === 'cancelSpell' ? ({
     seat: seatOf(p), effect: effect.type,
     responseGrave: p.grave.map(card => card.name),
     opponentGrave: (p === G.player ? G.ai : G.player).grave.map(card => card.name),
-  }))
+  }) : null)
   observe('killUnit', (p, u) => ({ seat: seatOf(p), card: u.card.name, graveBefore: p.grave.length }),
     (_, p) => ({ graveAfter: p.grave.length }))
   observe('startTurn', p => ({ seat: seatOf(p), turnBefore: G.turn }),

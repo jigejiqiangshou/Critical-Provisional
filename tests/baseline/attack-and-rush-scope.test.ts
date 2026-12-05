@@ -42,3 +42,15 @@ it.each(['2d', '3d'] as const)('%s: 烬鸢 damages the strongest enemy only on i
     expect(run.steps[1].state.seats.A.board.map(unit => unit.hp)).toEqual([name === '烬鸢' ? 2 : 4, 2])
   }
 })
+
+it.each(['2d', '3d'] as const)('%s: two 破军 grant one allied growth bonus and 锋锐 pierces', async edition => {
+  const run = await captureLegacyScenario(edition, {
+    initial: { ...fixture, seats: {
+      A: { ap: 1, board: [{ name: '破军', canAttack: true }, { name: '破军' }, { name: '天狼' }, { name: '朱厌' }] },
+      B: { board: [{ name: '毕方', hp: 15, shield: 12 }] },
+    } },
+    steps: [{ action: { name: 'startAttack', args: [0] } }, { action: { name: 'chooseUnit', args: ['top', 0] } }],
+  }) as { steps: { state: { seats: { A: { board: { atk: number }[] }; B: { board: { hp: number; shield: number }[] } } } }[] }
+  expect(run.steps[1].state.seats.A.board.map(unit => unit.atk)).toEqual([11, 10, 5, 5])
+  expect(run.steps[1].state.seats.B.board[0]).toMatchObject({ hp: 6, shield: 12 })
+})
