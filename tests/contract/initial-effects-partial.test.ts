@@ -563,3 +563,47 @@ it.each([[0, 0], [3, 0], [5, 1]])('北冥之渊 locks next AP with ownTurn %i to
   if (again.kind !== 'active') throw new Error('expected B turn again')
   expect(again.state.seats.B.lockImmune).toBe(false)
 })
+
+it.each([true, false])('commits the deployment response ahead of the saved entry choice (flip: %s)', async flip => {
+  const entry = definition('焰羽')
+  const response = definition('虎啸')
+  const cards: Card[] = [
+    { id: entry.cardId, name: entry.legacyName, kind: 'unit', flagship: false,
+      data: { health: 3, effects: [{ trigger: entry.trigger, steps: entry.steps }] } },
+    { id: response.cardId, name: response.legacyName, kind: 'trap', flagship: false,
+      data: { effects: [{ trigger: response.trigger, steps: response.steps }] } },
+  ]
+  const snapshot = createOfficialSnapshot({ id: 'saved-entry', rulesVersion: OFFICIAL_RULES_VERSION, cards, presets: [] })
+  const a = createOfficialSeatState(['first', 'second'].map(id => ({ id, cardId: entry.cardId })))
+  const b = createOfficialSeatState()
+  a.hand = [{ id: 'deployed', cardId: entry.cardId }]
+  b.facedown = [{ id: 'response', cardId: response.cardId }]
+  const state: OfficialMatchState = { seatOrder: ['A', 'B'], seats: { A: a, B: b }, turn: 2,
+    finale: null, battleMode: false, effect: null }
+  const core = await MatchCore.create({ rules: officialRules, snapshot, state, activeSeat: 'A',
+    random: { kind: 'recorded', inputs: [], consumed: 0 } })
+  const offer = core.propose({ kind: 'action', seat: 'A', expectedRevision: 0,
+    action: { type: 'play-card', cardId: 'deployed' } })
+  if (offer.kind !== 'accepted' || offer.match.progress.kind !== 'waiting') throw new Error('expected response')
+  expect(offer.match.progress.decision.owner).toBe('B')
+  expect(offer.events.filter(event => event.type === 'effect-decision' && event.stage === 'offered')).toHaveLength(1)
+  expect(offer.events).toContainEqual(expect.objectContaining({ name: 'cards-looked', privateTo: 'A' }))
+  core.confirm(offer)
+
+  const restored = await MatchCore.restore({ rules: officialRules, snapshot, match: JSON.parse(JSON.stringify(core.read())) })
+  const responseResult = restored.propose({ kind: 'decision', seat: 'B', expectedRevision: 1, decisionId: offer.match.progress.decision.id,
+    answer: flip ? { kind: 'select', candidateIds: ['response'] } : { kind: 'pass' } })
+  if (responseResult.kind !== 'accepted' || responseResult.match.progress.kind !== 'waiting') throw new Error('expected restored entry choice')
+  expect(responseResult.match.state.seats.A.board).toHaveLength(flip ? 0 : 1)
+  expect(responseResult.match.state.seats.B.facedown).toHaveLength(flip ? 0 : 1)
+  expect(responseResult.match.progress.decision.owner).toBe('A')
+  expect(responseResult.match.progress.decision.choices.candidates.map(candidate => candidate.id)).toEqual(['first', 'second'])
+  expect(responseResult.events).not.toContainEqual(expect.objectContaining({ name: 'cards-looked' }))
+  restored.confirm(responseResult)
+
+  const result = restored.propose({ kind: 'decision', seat: 'A', expectedRevision: 2, decisionId: responseResult.match.progress.decision.id,
+    answer: { kind: 'select', candidateIds: ['second'] } })
+  if (result.kind !== 'accepted') throw new Error('expected completed entry')
+  expect(result.match.progress.kind).toBe('active')
+  expect(result.match.state.seats.A.hand.map(card => card.id)).toEqual(['second'])
+})

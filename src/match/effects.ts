@@ -106,6 +106,10 @@ function planChoice(choice: EffectChoice): { choices: DecisionChoices; plan: Cho
   return { choices, plan: { kind: 'automatic', answer: { kind: 'select', candidateIds: [...ids] } } }
 }
 
+export function effectChoiceNeedsAnswer(choice: EffectChoice): boolean {
+  return planChoice(choice).plan.kind === 'wait'
+}
+
 function getDefinition<T>(definitions: Readonly<Record<string, T>>, id: string): T {
   if (!Object.hasOwn(definitions, id)) throw new TypeError('Unknown effect program or step: ' + id)
   return definitions[id]

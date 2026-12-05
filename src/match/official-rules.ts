@@ -1,7 +1,7 @@
 import { MatchCore } from './core'
 import type { RandomState } from './core'
-import { createEffectRuntime } from './effects'
-import type { EffectContinuation, EffectDecisionEvent, EffectProgram } from './effects'
+import { createEffectRuntime, effectChoiceNeedsAnswer } from './effects'
+import type { EffectChoice, EffectContinuation, EffectDecisionEvent, EffectProgram } from './effects'
 import {
   coreTargetId, createOfficialSeatState, officialCard, officialCardData, OFFICIAL_RULES_VERSION, opposingSeat,
 } from './official-state'
@@ -463,6 +463,9 @@ function performTask(context: RuleContext<OfficialMatchState>) {
         ...(task.targetId === undefined ? {} : { targetId: task.targetId }), cards }
       break
     }
+    case 'resume-choice':
+      frame(state).choice = task.choice
+      break
     case 'attack':
       finishAttack(state, snapshot, task, events)
       break
@@ -585,16 +588,49 @@ function applyChoice(context: RuleContext<OfficialMatchState>, chosenIds: readon
   return { state, events }
 }
 
+function officialChoices(current: ChoiceFrame, snapshot: CardPoolSnapshot): EffectChoice {
+  return {
+    owner: current.seat,
+    candidates: current.cards.map(({ id, cardId }) => ({
+      id, payload: { cardId, name: officialCard(snapshot, cardId).name },
+    })),
+    count: current.kind === 'discard-hand' || current.kind === 'hand-cost' || current.kind === 'search-deck' || current.kind === 'recover-discard' ? current.amount : 1,
+    mode: current.kind === 'hand-cost' ? 'condition' : 'result',
+    ordered: false,
+    canPass: current.kind === 'response' || (current.kind === 'hand-cost' && current.canPass),
+    visibility: current.kind === 'response' || current.kind === 'discard-hand' || current.kind === 'hand-cost' || current.kind === 'look-pick' || current.kind === 'search-deck' ? 'owner' : 'public',
+  }
+}
+
 const settlement: EffectProgram<OfficialMatchState, VisibleRuleEvent> = {
   entry: 'dispatch',
   steps: {
     dispatch: {
       kind: 'branch',
-      next: ({ state }) => {
-        if (state.effect?.choice) return 'choice'
+      next: ({ state, snapshot }) => {
+        const current = state.effect
+        if (current?.choice) {
+          const entryResponse = current.queue.find(task => task.type === 'response' && task.trigger === 'enemy-enter')
+          if (entryResponse && effectChoiceNeedsAnswer(officialChoices(current.choice, snapshot))) return 'yield-entry-choice'
+          return 'choice'
+        }
         if (state.effect?.queue.length) return 'task'
         return state.effect?.deferredDeath.length ? 'flush-deferred' : 'clear'
       },
+    },
+    'yield-entry-choice': {
+      kind: 'apply',
+      apply: ({ state }) => {
+        const next = structuredClone(state)
+        const current = frame(next)
+        const choice = selection(next)
+        const responseIndex = current.queue.findIndex(task => task.type === 'response' && task.trigger === 'enemy-enter')
+        const [response] = current.queue.splice(responseIndex, 1)
+        current.queue.unshift(response, { type: 'resume-choice', seat: choice.seat, choice })
+        current.choice = null
+        return { state: next }
+      },
+      next: 'dispatch',
     },
     task: { kind: 'apply', apply: performTask, next: 'dispatch' },
     'flush-deferred': {
@@ -610,21 +646,7 @@ const settlement: EffectProgram<OfficialMatchState, VisibleRuleEvent> = {
     },
     choice: {
       kind: 'choose',
-      choices: ({ state, snapshot }) => {
-        const current = state.effect?.choice
-        if (!current) throw new TypeError('No active effect choice')
-        return {
-          owner: current.seat,
-          candidates: current.cards.map(({ id, cardId }) => ({
-            id, payload: { cardId, name: officialCard(snapshot, cardId).name },
-          })),
-          count: current.kind === 'discard-hand' || current.kind === 'hand-cost' || current.kind === 'search-deck' || current.kind === 'recover-discard' ? current.amount : 1,
-          mode: current.kind === 'hand-cost' ? 'condition' : 'result',
-          ordered: false,
-          canPass: current.kind === 'response' || (current.kind === 'hand-cost' && current.canPass),
-          visibility: current.kind === 'response' || current.kind === 'discard-hand' || current.kind === 'hand-cost' || current.kind === 'look-pick' || current.kind === 'search-deck' ? 'owner' : 'public',
-        }
-      },
+      choices: ({ state, snapshot }) => officialChoices(selection(state), snapshot),
       apply: (context, answer) => applyChoice(context, answer.candidateIds),
       next: 'dispatch',
       pass: 'clear-choice',
