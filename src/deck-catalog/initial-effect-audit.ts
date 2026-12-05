@@ -4,6 +4,8 @@ import type { OfficialEffect } from '../match/official-state'
 import type { Card } from './catalog'
 import type { InitialEffectDefinition } from './effect-definitions'
 import { legacyAttributes, legacyCoreFields, resolveInitialEffectCoreFields, supportedLegacyKeywords } from './initial-effect-core-fields'
+import { activationFields, verifyInitialEffectActivation } from './initial-effect-activations'
+import type { InitialEffectActivations } from './initial-effect-activations'
 import legacySources from './legacy-card-sources.json'
 
 type Definition = Pick<InitialEffectDefinition, 'trigger' | 'timing' | 'steps'>
@@ -232,7 +234,7 @@ function verifySteps(definition: InitialEffectDefinition, path: string, effects:
   return steps
 }
 
-const coreFields = new Set(Object.keys(legacyCoreFields))
+const coreFields = new Set([...Object.keys(legacyCoreFields), ...activationFields])
 
 const legacyStepTypes: Readonly<Record<string, readonly string[]>> = {
   aoe: ['damage-all-enemies'], aoePierce: ['damage-all-enemies'],
@@ -385,6 +387,7 @@ export function validateInitialEffectAudits(
   definitions: readonly InitialEffectDefinition[],
   cards?: readonly Card[],
   rulesVersion = OFFICIAL_RULES_VERSION,
+  activations?: InitialEffectActivations,
 ): void {
   const capabilities = getRuleCapabilities(rulesVersion)
   if (!capabilities || rulesVersion !== officialRules.version ||
@@ -432,6 +435,12 @@ export function validateInitialEffectAudits(
     if (cardsById.has(card.id)) throw new TypeError(`Duplicate release card: ${card.id}`)
     cardsById.set(card.id, card)
   }
+  for (const field of activationFields) {
+    for (const [id, activation] of Object.entries(activations?.[field] ?? {})) {
+      if (!activation) throw new TypeError(`Missing activation: ${id}.${field}`)
+      registerId(activation.legacyName, id)
+    }
+  }
   for (const audit of audits) {
     const source = sources.get(audit.legacyName)!
     const rows = byName.get(audit.legacyName) ?? []
@@ -442,6 +451,13 @@ export function validateInitialEffectAudits(
     if (audit.sourceDigest !== source.sourceDigest) throw new TypeError(`Changed audited legacy declaration: ${source.name}`)
     const card = cardsById.get(audit.cardId)
     if (cards !== undefined && !card) throw new TypeError(`Missing release card: ${source.name}`)
+    for (const field of activationFields) {
+      const activation = activations?.[field][audit.cardId]
+      verifyInitialEffectActivation(field, source, activation, effects, sameValue)
+      if (card && !sameValue(record(officialCardData(card))?.[field], activation?.definition)) {
+        throw new TypeError(`Unverified release activation: ${source.name}.${field}`)
+      }
+    }
     if (card) verifyCard(card, source, approved, rows, idsByName)
     else resolveInitialEffectCoreFields(source.declaration, name => idsByName.get(name),
       new Set(rows.map(row => row.definition.trigger)))
