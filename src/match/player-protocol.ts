@@ -60,6 +60,7 @@ export type PlayerAction =
   | { readonly type: 'mulligan'; readonly cardIds: readonly string[] }
   | { readonly type: 'play-card' | 'evolve'; readonly cardId: string; readonly targets?: readonly string[] }
   | { readonly type: 'attack'; readonly attackerId: string; readonly targetId: string }
+  | { readonly type: 'activate-divine' | 'sacrifice'; readonly sourceId: string }
   | {
     readonly type: 'activate-skill'
     readonly sourceId: string
@@ -191,6 +192,10 @@ export function parsePlayerAction(value: unknown): PlayerAction | undefined {
       break
     case 'attack':
       if (id(attackerId) && id(targetId)) return { type, attackerId, targetId }
+      break
+    case 'activate-divine':
+    case 'sacrifice':
+      if (id(sourceId)) return { type, sourceId }
       break
     case 'activate-skill':
       if (id(sourceId) && id(skillId) && (targets === undefined || ids(targets))) {
