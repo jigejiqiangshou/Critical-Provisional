@@ -601,6 +601,21 @@ export const initialEffectDefinitions: readonly InitialEffectDefinition[] = [
     trigger: 'skill', steps: [{ type: 'move-zone-cards', from: 'deck', to: 'discard', amount: 3 },
       { type: 'draw-and-play-into-ice', amount: 2 }],
   },
+  {
+    cardId: 'initial:jianglin', legacyName: '降临',
+    source: 'quote/临界·模块化·2D版.html:681 effect',
+    trigger: 'play', steps: [{ type: 'place-unit-from-zone', from: 'deck', amount: 1, canPass: true }],
+  },
+  {
+    cardId: 'initial:duohun', legacyName: '夺魂',
+    source: 'quote/临界·模块化·2D版.html:684 effect',
+    trigger: 'play', steps: [{ type: 'steal-unit', target: 'enemy' }],
+  },
+  {
+    cardId: 'initial:huihun', legacyName: '回魂',
+    source: 'quote/临界·模块化·2D版.html:685 effect',
+    trigger: 'play', steps: [{ type: 'place-unit-from-zone', from: 'discard', amount: 2, canPass: true }],
+  },
 ]
 
 const effectAudits: readonly EffectAudit[] = [

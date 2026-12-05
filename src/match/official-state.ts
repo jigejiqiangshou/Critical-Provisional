@@ -13,6 +13,8 @@ type ZoneMove = { readonly from: EffectZone; readonly to: EffectZone; readonly s
 type ResponseTrigger = 'attack-core' | 'attack-unit' | 'enemy-enter' | 'enemy-spell' | 'enemy-targeted-spell' | 'enemy-attacking' | 'core-damaged' | 'own-attack-settled'
 export type OfficialEffect =
   | { readonly type: 'swap-deck-discard' }
+  | { readonly type: 'place-unit-from-zone'; readonly from: 'deck' | 'discard'; readonly amount: number; readonly canPass: boolean }
+  | { readonly type: 'steal-unit'; readonly target: 'enemy' }
   | { readonly type: 'draw-and-play-into-ice'; readonly amount: number }
   | { readonly type: 'damage-highest-enemy'; readonly amount: number }
   | { readonly type: 'grant-attack-pierce'; readonly attr: string }
@@ -86,6 +88,7 @@ export interface OfficialCardInstance {
 
 export interface OfficialUnit extends OfficialCardInstance {
   hp: number
+  stolenFrom?: SeatId
   canAttack: boolean
   attacked: boolean
   skillUsed: boolean
@@ -139,6 +142,8 @@ type RuleTask =
   | { readonly type: 'attack'; readonly seat: SeatId; readonly attackerId: string; readonly targetId: string }
 
 type ChoiceFrame =
+  | { readonly kind: 'place-unit-from-zone'; readonly seat: SeatId; readonly from: 'deck' | 'discard';
+      readonly amount: number; readonly canPass: boolean; readonly cards: readonly OfficialCardInstance[] }
   | { readonly kind: 'sacrifice'; readonly seat: SeatId; readonly sourceId: string; readonly cards: readonly OfficialUnit[]; readonly definition: SacrificeDefinition }
   | { readonly kind: 'response'; readonly seat: SeatId; readonly trigger: ResponseTrigger; readonly targetId?: string; readonly originSeat?: SeatId;
       readonly cards: readonly OfficialCardInstance[] }
