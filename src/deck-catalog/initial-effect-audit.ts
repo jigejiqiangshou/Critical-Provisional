@@ -110,6 +110,7 @@ const positive: Parameter = value => integer(value) && (value as number) > 0
 const boolean: Parameter = value => typeof value === 'boolean'
 const oneOf = (...allowed: string[]): Parameter => value => typeof value === 'string' && allowed.includes(value)
 const target = oneOf('any', 'own', 'enemy')
+const targetOrSource = oneOf('any', 'own', 'enemy', 'source')
 const attr = oneOf(...legacyAttributes)
 const keyword = oneOf(...supportedLegacyKeywords)
 const cardName: Parameter = value => typeof value === 'string' && sources.has(value)
@@ -123,7 +124,7 @@ const effectParameters: Readonly<Record<string, {
   readonly required: Readonly<Record<string, Parameter>>
   readonly optional?: Readonly<Record<string, Parameter>>
 }>> = {
-  'damage-unit': { required: { ...amount, target }, optional: { pierce: boolean, requiresShield: boolean } },
+  'damage-unit': { required: { ...amount, target: targetOrSource }, optional: { pierce: boolean, requiresShield: boolean } },
   'draw-if-killed': { required: amount, optional: { requiresEffectQueue: boolean } },
   'draw-by-deck-total': { required: { base: positive, divisor: positive, cap: positive } },
   'draw-if-discarded-unit': { required: amount },
@@ -135,7 +136,7 @@ const effectParameters: Readonly<Record<string, {
   'stun-unit': { required: targeted, optional: { requiresTarget: boolean } },
   'immunize-unit': { required: targeted },
   'shield-unit': { required: { ...amount, target } },
-  'buff-unit': { required: { target, attack: integer, health: integer }, optional: { rush: boolean, attr } },
+  'buff-unit': { required: { target: targetOrSource, attack: integer, health: integer }, optional: { rush: boolean, attr } },
   'shield-all-own': { required: { ...amount, excludeSource: boolean } },
   'lock-field': { required: { attr } },
   'lock-own-attacks': { required: {} },
@@ -308,6 +309,10 @@ function verifyStepOrigin(source: LegacySource, path: string, effect: OfficialEf
   if (step.type === 'move-zone-cards' && Object.hasOwn(legacyZoneMoves, type)) {
     const { type: _type, ...parameters } = step
     return sameValue(parameters, { amount: legacy?.n, ...legacyZoneMoves[type] })
+  }
+  if (step.type === 'damage-unit' || step.type === 'buff-unit') {
+    const legacySkillSource = path === 'skill.effect' && (type === 'unit' || type === 'buffUnit')
+    if ((step.target === 'source') !== legacySkillSource) return false
   }
   if (step.type === 'stun-unit') {
     if (step.requiresTarget !== (type === 'stunAttack' ? false : undefined)) return false
