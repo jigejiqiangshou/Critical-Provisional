@@ -17,10 +17,12 @@ it.each(['2d', '3d'] as const)('%s: sacrificing 牺木 does not activate the reg
 })
 
 it('sacrificing 牺木 preserves the registered death bonus for an actual death', () => {
-  const sacrifice = initialSacrificeDefinitions['initial:ximu'].definition as JsonValue
+  const activation = initialSacrificeDefinitions['initial:ximu']
+  if (!activation) throw new Error('Missing 牺木 sacrifice registration')
+  const sacrifice = activation.definition as unknown as JsonValue
   const snapshot = createOfficialSnapshot({ id: 'sacrifice-parity', rulesVersion: OFFICIAL_RULES_VERSION, presets: [], cards: [
     { id: 'initial:ximu', name: '牺木', kind: 'unit', flagship: false, data: { health: 4, sacrifice } },
-    { id: 'crow', name: '火鸦', kind: 'unit', flagship: false, data: { attack: 2, health: 2 } },
+    { id: 'crow', name: '火鸦', kind: 'unit', flagship: false, data: { attack: 3, health: 2 } },
   ] })
   const unit = (id: string, cardId: string): OfficialUnit => ({
     id, cardId, hp: 2, shield: 0, canAttack: false, attacked: false, skillUsed: false, skillLock: false,

@@ -89,3 +89,20 @@ it('audits nested hand-cost continuation steps individually', () => {
     'effect.0': 'play:0:hand-cost', 'effect.1': 'play:0.0:search-deck' } }]))
     .toThrow('Initial effect migration incomplete: 128 cards')
 })
+
+it('rejects a forged lookup filter even when the audit repeats the changed definition', () => {
+  const definitions = initialEffectDefinitions as InitialEffectDefinition[]
+  const index = definitions.findIndex(item => item.cardId === 'initial:xinghuo')
+  const original = definitions[index]
+  const forged = { ...original, steps: [{ type: 'look-pick', top: 2, kind: 'unit', canPass: true }] } as const
+  definitions[index] = forged
+  const source = sources.find(item => item.name === '星火')
+  try {
+    expect(() => validateInitialEffectAudits([{
+      legacyName: '星火', cardId: forged.cardId, sourceDigest: source?.sourceDigest,
+      approvedDefinitions: [{ trigger: forged.trigger, steps: forged.steps }],
+      fields: { effect: { kind: 'effect', reference: 'play:look-pick' } },
+      steps: { 'effect.0': 'play:0:look-pick' },
+    }])).toThrow('Unimplemented legacy step: 星火.effect.0')
+  } finally { definitions[index] = original }
+})
