@@ -39,3 +39,16 @@ it.each(['2d', '3d'] as const)('%s: 搏命 bypasses core shield, floors life at 
     expect(a.hand.map(card => card.name)).toEqual(deck)
   }
 })
+
+it.each(['2d', '3d'] as const)('%s: terminal fatigue clears a deferred 朱雀羽 trigger', async edition => {
+  const run = await captureLegacyScenario(edition, {
+    initial: { ...initial, seats: {
+      A: { hp: 1, hand: ['炎纹'] }, B: { hand: ['毕方'], deck: ['焰羽', '火鸦'], board: [{ name: '朱雀羽', hp: 1 }] },
+    } },
+    steps: [{ action: { name: 'playCard', args: [0] } }, { action: { name: 'chooseUnit', args: ['top', 0] } }],
+  }) as { steps: { state: { winner: string; seats: { B: { hand: { name: string }[]; grave: { name: string }[] } } } }[] }
+  const { winner, seats } = run.steps[1].state
+  expect(winner).toBe('B')
+  expect(seats.B.hand.map(card => card.name)).toEqual(['毕方'])
+  expect(seats.B.grave.map(card => card.name)).toEqual(['朱雀羽'])
+})
