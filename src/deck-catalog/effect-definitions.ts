@@ -2,6 +2,7 @@ import type { OfficialEffect, OfficialTrigger } from '../match/official-state'
 import { validateInitialEffectAudits as validateAudits } from './initial-effect-audit'
 import type { EffectAudit } from './initial-effect-audit'
 import { initialDivineDefinitions, initialSacrificeDefinitions } from './initial-divine-definitions'
+import { initialPassiveDefinitions } from './initial-passive-definitions'
 import { supportedEffectAudits } from './initial-supported-effect-audits'
 import type { Card } from './catalog'
 
@@ -327,7 +328,7 @@ export const initialEffectDefinitions: readonly InitialEffectDefinition[] = [
   {
     cardId: 'initial:guiyuan', legacyName: '归源',
     source: 'quote/临界·模块化·2D版.html:703 effect',
-    trigger: 'play', steps: [{ type: 'search-deck', canPass: true, amount: 1, names: ['输川', '引流', '承波', '蓄塘'] }],
+    trigger: 'play', steps: [{ type: 'search-deck', canPass: true, amount: 1, noTier: true, names: ['输川', '引流', '承波', '蓄塘'] }],
   },
   {
     cardId: 'initial:lingguang', legacyName: '朱雀·陵光',
@@ -547,7 +548,7 @@ export const initialEffectDefinitions: readonly InitialEffectDefinition[] = [
   {
     cardId: 'initial:baichuan-huiliu', legacyName: '汇流',
     source: 'quote/临界·模块化·2D版.html:702 effect',
-    trigger: 'play', steps: [{ type: 'move-zone-cards', from: 'hand', to: 'deck', amount: 1, choose: true, nonAce: true, shuffle: true, requiredForFollowingSteps: true }, { type: 'search-deck', canPass: true, amount: 1, names: ['输川', '引流', '承波', '蓄塘'] }],
+    trigger: 'play', steps: [{ type: 'move-zone-cards', from: 'hand', to: 'deck', amount: 1, choose: true, nonAce: true, shuffle: true, requiredForFollowingSteps: true }, { type: 'search-deck', canPass: true, amount: 1, noTier: true, names: ['输川', '引流', '承波', '蓄塘'] }],
   },
   {
     cardId: 'initial:niepanyujin', legacyName: '涅槃余烬',
@@ -616,6 +617,26 @@ export const initialEffectDefinitions: readonly InitialEffectDefinition[] = [
     source: 'quote/临界·模块化·2D版.html:685 effect',
     trigger: 'play', steps: [{ type: 'place-unit-from-zone', from: 'discard', amount: 2, canPass: true }],
   },
+  {
+    cardId: 'initial:jieshi', legacyName: '借势',
+    source: 'quote/临界·模块化·2D版.html:601 effect',
+    trigger: 'play', steps: [{ type: 'borrow-might', draw: 1 }],
+  },
+  {
+    cardId: 'initial:xulan', legacyName: '蓄澜',
+    source: 'quote/临界·模块化·2D版.html:602 effect',
+    trigger: 'play', steps: [{ type: 'gathering-tide', per: 2, cap: 3 }],
+  },
+  {
+    cardId: 'initial:fenliang', legacyName: '焚粮',
+    source: 'quote/临界·模块化·2D版.html:577 effect',
+    trigger: 'play', steps: [{ type: 'discard-units-for-buff', min: 1, per: 2 }],
+  },
+  {
+    cardId: 'initial:jianbing', legacyName: '白虎·监兵',
+    source: 'quote/临界·模块化·2D版.html:618 passive',
+    trigger: 'attack-unit', steps: [{ type: 'bonus-vs-shield', amount: 3 }],
+  },
 ]
 
 const effectAudits: readonly EffectAudit[] = [
@@ -640,7 +661,7 @@ const effectAudits: readonly EffectAudit[] = [
 
 export function validateInitialEffectAudits(audits: readonly EffectAudit[], cards?: readonly Card[], rulesVersion?: string): void {
   validateAudits(audits, initialEffectDefinitions, cards, rulesVersion, {
-    divine: initialDivineDefinitions, sacrifice: initialSacrificeDefinitions,
+    divine: initialDivineDefinitions, sacrifice: initialSacrificeDefinitions, passives: initialPassiveDefinitions,
   })
 }
 

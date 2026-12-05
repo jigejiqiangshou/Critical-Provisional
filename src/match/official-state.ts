@@ -1,3 +1,4 @@
+import type { OfficialBoardPassive } from './official-passives'
 import type { DivineDefinition, DivineSeatFields, SacrificeDefinition } from './official-divine'
 import type { Card, Release } from '../deck-catalog/catalog'
 import type { CardPoolSnapshot, SeatId } from './rules'
@@ -13,6 +14,10 @@ type ZoneMove = { readonly from: EffectZone; readonly to: EffectZone; readonly s
 type ResponseTrigger = 'attack-core' | 'attack-unit' | 'enemy-enter' | 'enemy-spell' | 'enemy-targeted-spell' | 'enemy-attacking' | 'core-damaged' | 'own-attack-settled'
 export type OfficialEffect =
   | { readonly type: 'swap-deck-discard' }
+  | { readonly type: 'bonus-vs-shield'; readonly amount: number }
+  | { readonly type: 'borrow-might'; readonly draw: number }
+  | { readonly type: 'gathering-tide'; readonly per: number; readonly cap: number }
+  | { readonly type: 'discard-units-for-buff'; readonly min: number; readonly per: number }
   | { readonly type: 'place-unit-from-zone'; readonly from: 'deck' | 'discard'; readonly amount: number; readonly canPass: boolean }
   | { readonly type: 'steal-unit'; readonly target: 'enemy' }
   | { readonly type: 'draw-and-play-into-ice'; readonly amount: number }
@@ -54,7 +59,7 @@ export type OfficialEffect =
   | { readonly type: 'look-pick'; readonly top: number; readonly kind?: 'unit'; readonly attr?: string; readonly canPass?: boolean }
   | { readonly type: 'search-deck'; readonly amount: number; readonly kind?: 'unit' | 'spell'; readonly attr?: string;
       readonly names?: readonly string[]; readonly evoStage?: number; readonly evoStageMin?: number;
-      readonly attackMin?: number; readonly healthMin?: number; readonly keyword?: string; readonly canPass?: boolean }
+      readonly attackMin?: number; readonly healthMin?: number; readonly keyword?: string; readonly canPass?: boolean; readonly noTier?: boolean }
   | { readonly type: 'draw' | 'register-death-attack-bonus' | 'ice-draw-pick'; readonly amount: number }
   | { readonly type: 'heal-core' | 'shield-core' | 'bonus-core-attack' | 'pre-strike'; readonly amount: number }
   | { readonly type: 'cancel-attack' | 'cancel-spell' }
@@ -66,6 +71,7 @@ type SummonCondition =
   | { readonly type: 'noOtherOwnUnits' | 'lifeBehind' }
 
 export interface OfficialCardData {
+  readonly passive?: OfficialBoardPassive
   readonly divine?: DivineDefinition
   readonly sacrifice?: SacrificeDefinition
   readonly attack?: number
@@ -89,6 +95,9 @@ export interface OfficialCardInstance {
 export interface OfficialUnit extends OfficialCardInstance {
   hp: number
   stolenFrom?: SeatId
+  maxHealth?: number
+  healthBonus?: number
+  fengruiBonus?: number
   canAttack: boolean
   attacked: boolean
   skillUsed: boolean
@@ -104,6 +113,13 @@ export interface OfficialUnit extends OfficialCardInstance {
 
 export interface OfficialSeatState extends DivineSeatFields {
   chainDraw?: boolean
+  lifeDiffDeathDrawUsed?: number
+  charge?: number
+  deployedThisTurn?: boolean
+  tideConsumed?: boolean
+  mightBuff?: number
+  tideBuff?: number
+  killDraw?: number
   attackPierceAttr?: string
   hp: number
   ap: number
@@ -127,21 +143,25 @@ export interface OfficialSeatState extends DivineSeatFields {
 }
 
 type RuleTask =
+  | { readonly type: 'core-attack-damage'; readonly seat: SeatId; readonly target: SeatId; readonly amount: number; readonly pierce: boolean }
   | { readonly type: 'draw-on-play'; readonly seat: SeatId }
   | { readonly type: 'sacrifice'; readonly seat: SeatId; readonly sourceId: string; readonly definition: SacrificeDefinition }
   | { readonly type: 'finish-sacrifice'; readonly seat: SeatId; readonly sourceId: string }
   | { readonly type: 'effect'; readonly seat: SeatId; readonly sourceId: string;
       readonly targetId: string | null; readonly effect: OfficialEffect; readonly originSeat?: SeatId; readonly timing?: 'immediate' | 'after-action' }
+  | { readonly type: 'life-diff-death-draw'; readonly seat: SeatId }
   | { readonly type: 'death-bonuses'; readonly seat: SeatId }
   | { readonly type: 'stow-played-ice'; readonly seat: SeatId; readonly card: OfficialCardInstance }
   | { readonly type: 'discard-played-ice'; readonly seat: SeatId; readonly card: OfficialCardInstance }
   | { readonly type: 'resume-choice'; readonly seat: SeatId; readonly choice: ChoiceFrame }
   | { readonly type: 'spell'; readonly seat: SeatId; readonly card: OfficialCardInstance; readonly targetId: string | null }
   | { readonly type: 'response'; readonly seat: SeatId; readonly trigger: ResponseTrigger; readonly targetId?: string; readonly originSeat?: SeatId }
-  | { readonly type: 'after-attack'; readonly seat: SeatId; readonly attackerId: string }
+  | { readonly type: 'after-attack'; readonly seat: SeatId; readonly attackerId: string; readonly targetId: string }
   | { readonly type: 'attack'; readonly seat: SeatId; readonly attackerId: string; readonly targetId: string }
 
 type ChoiceFrame =
+  | { readonly kind: 'discard-units-for-buff'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[]; readonly min: number; readonly per: number }
+  | { readonly kind: 'select-attack-buff'; readonly seat: SeatId; readonly cards: readonly OfficialUnit[]; readonly amount: number }
   | { readonly kind: 'place-unit-from-zone'; readonly seat: SeatId; readonly from: 'deck' | 'discard';
       readonly amount: number; readonly canPass: boolean; readonly cards: readonly OfficialCardInstance[] }
   | { readonly kind: 'sacrifice'; readonly seat: SeatId; readonly sourceId: string; readonly cards: readonly OfficialUnit[]; readonly definition: SacrificeDefinition }
@@ -152,7 +172,7 @@ type ChoiceFrame =
   | { readonly kind: 'ice'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[] }
   | { readonly kind: 'discard-hand'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[]; readonly amount: number }
   | { readonly kind: 'hand-cost'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[]; readonly amount: number; readonly canPass: boolean; readonly sourceId: string; readonly targetId: string | null; readonly onSelect: readonly OfficialEffect[] }
-  | { readonly kind: 'look-pick'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[]; readonly viewedCount: number; readonly canPass?: boolean }
+  | { readonly kind: 'look-pick'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[]; readonly viewedCount: number; readonly amount?: number; readonly canPass?: boolean }
   | { readonly kind: 'search-deck'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[]; readonly amount: number; readonly canPass?: boolean }
   | { readonly kind: 'recover-discard'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[]; readonly amount: number; readonly canPass?: boolean }
 

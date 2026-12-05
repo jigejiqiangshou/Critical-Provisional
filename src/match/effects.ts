@@ -6,6 +6,7 @@ export interface EffectChoice {
   readonly owner: SeatId
   readonly candidates: DecisionChoices['candidates']
   readonly count: number
+  readonly maxCount?: number
   readonly mode: 'condition' | 'result'
   readonly ordered: boolean
   readonly canPass: boolean
@@ -89,13 +90,13 @@ type ChoicePlan =
   | { readonly kind: 'automatic'; readonly answer: Selection }
 
 function planChoice(choice: EffectChoice): { choices: DecisionChoices; plan: ChoicePlan } {
-  const { candidates, count, mode, ordered, canPass, visibility } = choice
-  if (!Number.isSafeInteger(count) || count <= 0) throw new TypeError('An effect choice requires a positive count')
+  const { candidates, count, maxCount = count, mode, ordered, canPass, visibility } = choice
+  if (!Number.isSafeInteger(count) || count <= 0 || !Number.isSafeInteger(maxCount) || maxCount < count) throw new TypeError('An effect choice requires a positive count')
   const ids = new Set(candidates.map(candidate => candidate.id))
   if (ids.size !== candidates.length || ids.has('')) throw new TypeError('Invalid effect candidate IDs')
 
   const amount = Math.min(count, candidates.length)
-  const choices = { candidates, min: amount, max: amount, ordered, canPass, visibility }
+  const choices = { candidates, min: amount, max: Math.min(maxCount, candidates.length), ordered, canPass, visibility }
   if (mode === 'condition' && amount < count) return { choices, plan: { kind: 'unavailable' } }
   if (amount === 0) return { choices, plan: { kind: 'empty' } }
   // All candidates are needed for the unique unordered combination. A second
