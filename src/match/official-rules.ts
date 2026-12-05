@@ -669,6 +669,7 @@ function directPlayTasks(
         case 'hand-cost': return directSteps(effect.onSelect)
         case 'damage-unit':
         case 'draw':
+        case 'ice-draw-pick':
         case 'heal-core':
         case 'shield-core':
         case 'stun-unit':

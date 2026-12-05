@@ -1,6 +1,7 @@
 import type { OfficialEffect, OfficialTrigger } from '../match/official-state'
 import { validateInitialEffectAudits as validateAudits } from './initial-effect-audit'
 import type { EffectAudit } from './initial-effect-audit'
+import { supportedEffectAudits } from './initial-supported-effect-audits'
 import type { Card } from './catalog'
 
 export type { EffectAudit } from './initial-effect-audit'
@@ -570,6 +571,7 @@ export const initialEffectDefinitions: readonly InitialEffectDefinition[] = [
 ]
 
 const effectAudits: readonly EffectAudit[] = [
+  ...supportedEffectAudits,
   { legacyName: '断金', cardId: 'initial:duanjin', sourceDigest: 'b8c0659bf87586149aef04e74d7a77e1410aedb84d42998578e33e28147e9fdf', approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'damage-unit', target: 'enemy', amount: 8, pierce: true, requiresShield: true }] }],
     fields: { effect: { kind: 'effect', reference: 'play:damage-unit' } }, steps: { effect: 'play:0:damage-unit' } },
   { legacyName: '伏兵', cardId: 'initial:fubing', sourceDigest: '5ce8e404dd0fe29ce2c97faae9407e2065959d76843170f5ddb7802624b536a6', approvedDefinitions: [{ trigger: 'attack-core', steps: [{ type: 'draw', amount: 2 }] }],
