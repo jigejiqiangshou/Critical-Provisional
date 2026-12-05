@@ -495,6 +495,56 @@ export const initialEffectDefinitions: readonly InitialEffectDefinition[] = [
     source: 'quote/临界·模块化·2D版.html:676 effect',
     trigger: 'play', steps: [{ type: 'hand-cost', amount: 1, canPass: false, onSelect: [{ type: 'draw', amount: 2 }, { type: 'draw-if-discarded-unit', amount: 1 }] }],
   },
+  {
+    cardId: 'initial:yinliu', legacyName: '引流',
+    source: 'quote/临界·模块化·2D版.html:694 skill.effect',
+    trigger: 'skill', steps: [{ type: 'move-zone-cards', from: 'discard', to: 'ice', amount: 1, choose: true }, { type: 'move-zone-cards', from: 'deck', to: 'discard', amount: 2 }],
+  },
+  {
+    cardId: 'initial:chengbo', legacyName: '承波',
+    source: 'quote/临界·模块化·2D版.html:695 skill.effect',
+    trigger: 'skill', steps: [{ type: 'draw', amount: 1 }, { type: 'move-zone-cards', from: 'hand', to: 'ice', amount: 1, choose: true, nonAce: true }],
+  },
+  {
+    cardId: 'initial:xutang', legacyName: '蓄塘',
+    source: 'quote/临界·模块化·2D版.html:696 skill.effect',
+    trigger: 'skill', steps: [{ type: 'move-zone-cards', from: 'deck', to: 'ice', amount: 1 }, { type: 'draw', amount: 1 }],
+  },
+  {
+    cardId: 'initial:xutang', legacyName: '蓄塘',
+    source: 'quote/临界·模块化·2D版.html:696 onEvent.effect',
+    trigger: 'own-unit-died', steps: [{ type: 'stow-dead-unit', draw: 1 }],
+  },
+  {
+    cardId: 'initial:huichao', legacyName: '回潮',
+    source: 'quote/临界·模块化·2D版.html:698 skill.effect',
+    trigger: 'skill', steps: [{ type: 'move-zone-cards', from: 'ice', to: 'deck', amount: 'all', shuffle: true }, { type: 'draw', amount: 2 }],
+  },
+  {
+    cardId: 'initial:zejuan', legacyName: '择卷',
+    source: 'quote/临界·模块化·2D版.html:699 skill.effect',
+    trigger: 'skill', steps: [{ type: 'ice-play-pulse' }],
+  },
+  {
+    cardId: 'initial:zhudi', legacyName: '筑堤',
+    source: 'quote/临界·模块化·2D版.html:700 skill.effect',
+    trigger: 'skill', steps: [{ type: 'ice-buff-source', per: 3, attack: 2, health: 2 }],
+  },
+  {
+    cardId: 'initial:baichuan', legacyName: '百川·东到海',
+    source: 'quote/临界·模块化·2D版.html:701 enter',
+    trigger: 'enter', steps: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'spell', attr: '百川' }, { type: 'draw-per-ice', per: 3, cap: 3 }],
+  },
+  {
+    cardId: 'initial:guigen', legacyName: '归根',
+    source: 'quote/临界·模块化·2D版.html:702 effect',
+    trigger: 'play', steps: [{ type: 'bounce-enemy-board' }],
+  },
+  {
+    cardId: 'initial:huiliu', legacyName: '汇流',
+    source: 'quote/临界·模块化·2D版.html:702 effect',
+    trigger: 'play', steps: [{ type: 'move-zone-cards', from: 'hand', to: 'deck', amount: 1, choose: true, nonAce: true, shuffle: true, requiredForFollowingSteps: true }, { type: 'search-deck', canPass: true, amount: 1, names: ['输川', '引流', '承波', '蓄塘'] }],
+  },
 ]
 
 /** Each legacy rules-bearing field needs an explicit reviewed mapping. A field

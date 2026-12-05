@@ -7,7 +7,7 @@ import {
 } from './official-state'
 import type {
   ChoiceFrame, OfficialCardInstance, OfficialEffect, OfficialMatchState, OfficialSeatSetup,
-  OfficialSeatState, OfficialTrigger, OfficialUnit, RuleTask,
+  OfficialSeatState, OfficialTrigger, OfficialUnit, RuleTask, ZoneMove,
 } from './official-state'
 import type { PlayerAction } from './player-protocol'
 import type { CardPoolSnapshot, JsonValue, MatchOutcome, RuleContext, RuleResolution, Ruleset, SeatId } from './rules'
@@ -29,8 +29,9 @@ export type OfficialCore = MatchCore<OfficialMatchState, PlayerAction, EffectCon
 type OfficialResolution = RuleResolution<OfficialMatchState, EffectContinuation, OfficialRuleEvent>
 
 const capabilities = Object.freeze({
-  triggers: Object.freeze(['play', 'enter', 'death', 'skill', 'attack-core', 'attack-unit', 'enemy-enter', 'enemy-spell', 'enemy-targeted-spell', 'enemy-attacking'] as const satisfies readonly OfficialTrigger[]),
+  triggers: Object.freeze(['play', 'enter', 'death', 'skill', 'attack-core', 'attack-unit', 'enemy-enter', 'enemy-spell', 'enemy-targeted-spell', 'enemy-attacking', 'own-unit-died'] as const satisfies readonly OfficialTrigger[]),
   effects: Object.freeze([
+    'move-zone-cards', 'ice-play-pulse', 'ice-buff-source', 'draw-per-ice', 'bounce-enemy-board', 'stow-dead-unit',
     'damage-unit', 'draw', 'register-death-attack-bonus', 'ice-draw-pick', 'cancel-attack', 'cancel-spell',
     'draw-if-killed', 'draw-by-deck-total', 'draw-if-discarded-unit', 'buff-if-discarded-attribute', 'pierce-unit', 'dispel-unit',
     'heal-core', 'shield-core', 'destroy-unit', 'stun-unit', 'immunize-unit', 'bonus-core-attack', 'damage-all-enemies', 'pre-strike', 'shield-unit', 'shield-all-own', 'buff-unit', 'lock-field', 'lock-own-attacks', 'lock-next-ap', 'discard-hand', 'discard-all-hand', 'look-pick', 'search-deck', 'hand-cost', 'pay-life', 'recover-discard',
@@ -211,7 +212,8 @@ function destroyUnit(
   const deathTasks = effectTasks(snapshot, seat, card, 'death', null)
   const immediate = deathTasks.filter(task => task.type !== 'effect' || task.timing !== 'after-action')
   const deferred = deathTasks.filter(task => task.type === 'effect' && task.timing === 'after-action')
-  frame(state).queue.unshift(...immediate, { type: 'death-bonuses', seat })
+  const survivors = player.board.flatMap(source => effectTasks(snapshot, seat, source, 'own-unit-died', unit.id))
+  frame(state).queue.unshift(...immediate, { type: 'death-bonuses', seat }, ...survivors)
   frame(state).deferredDeath.push(...deferred)
 }
 
@@ -272,6 +274,26 @@ function finishAttack(
   /* Unit removal by pre-strike makes the regular hit a no-op. */
 }
 
+function moveZoneCards(
+  state: OfficialMatchState, seat: SeatId, move: ZoneMove, ids: readonly string[],
+  random: () => number, events: VisibleRuleEvent[],
+): void {
+  const player = state.seats[seat]
+  const source = player[move.from]
+  const cards = ids.map(id => {
+    const index = source.findIndex(card => card.id === id)
+    if (index === -1) throw new TypeError('Confirmed moved card no longer occupies its source zone')
+    return source.splice(index, 1)[0]
+  })
+  player[move.to].push(...cards)
+  if (move.shuffle) shuffle(player[move.to], random)
+  if (cards.length) {
+    const hasPublicZone = move.from === 'discard' || move.from === 'ice' || move.to === 'discard' || move.to === 'ice'
+    events.push(visible('cards-moved', { seat, from: move.from, to: move.to,
+      cards: cards.map(card => ({ id: card.id, cardId: card.cardId })) }, hasPublicZone ? null : seat))
+  }
+}
+
 function executeEffect(
   state: OfficialMatchState, snapshot: CardPoolSnapshot, random: () => number,
   task: Extract<RuleTask, { type: 'effect' }>, events: VisibleRuleEvent[],
@@ -279,6 +301,58 @@ function executeEffect(
   const { seat, sourceId, targetId, effect } = task
   const player = state.seats[seat]
   switch (effect.type) {
+    case 'move-zone-cards': {
+      const eligible = player[effect.from].filter(card => !effect.nonAce || officialCard(snapshot, card.cardId).kind !== 'ace')
+      const amount = effect.amount === 'all' ? eligible.length : effect.amount
+      if (effect.choose) {
+        if (eligible.length < amount && effect.requiredForFollowingSteps) {
+          frame(state).queue = frame(state).queue.filter(task => task.type !== 'effect' || task.sourceId !== sourceId)
+        } else if (eligible.length > 0) {
+          frame(state).choice = { kind: 'zone-move', seat, cards: eligible, amount, from: effect.from,
+            to: effect.to, shuffle: effect.shuffle === true }
+        }
+      } else {
+        const cards = effect.from === 'ice' ? eligible.slice().reverse() : eligible
+        moveZoneCards(state, seat, effect, cards.slice(0, amount).map(card => card.id), random, events)
+      }
+      break
+    }
+    case 'ice-play-pulse': {
+      const cards = player.ice.filter(card => {
+        const kind = officialCard(snapshot, card.cardId).kind
+        return kind === 'spell' || kind === 'trap'
+      })
+      frame(state).choice = { kind: 'ice-pulse', seat, cards }
+      break
+    }
+    case 'ice-buff-source': {
+      const unit = player.board.find(card => card.id === sourceId)
+      const tiers = Math.floor(player.ice.length / effect.per)
+      if (unit && tiers) {
+        const attack = effect.attack * tiers
+        const health = effect.health * tiers
+        unit.attackBonus += attack
+        unit.hp += health
+        events.push(visible('unit-buffed', { seat, targetId: unit.id, attack, health, rush: false }))
+      }
+      break
+    }
+    case 'draw-per-ice':
+      draw(state, seat, Math.min(effect.cap, Math.floor(player.ice.length / effect.per)), events)
+      break
+    case 'bounce-enemy-board': {
+      const opponent = opposingSeat(state, seat)
+      const side = state.seats[opponent]
+      const cards = side.board.splice(0).map(unit => ({ id: unit.id, cardId: unit.cardId }))
+      side.hand.push(...cards)
+      if (cards.length) events.push(visible('board-bounced', { seat: opponent, cards }))
+      break
+    }
+    case 'stow-dead-unit':
+      if (targetId !== null && player.discard.some(card => card.id === targetId))
+        moveZoneCards(state, seat, { from: 'discard', to: 'ice' }, [targetId], random, events)
+      draw(state, seat, effect.draw, events)
+      break
     case 'draw-if-killed':
       if (frame(state).killedBySource?.[sourceId] === targetId) draw(state, seat, effect.amount, events)
       break
@@ -557,6 +631,21 @@ function applyChoice(context: RuleContext<OfficialMatchState>, chosenIds: readon
   const events: VisibleRuleEvent[] = []
   frame(state).choice = null
 
+  if (choice.kind === 'zone-move') {
+    moveZoneCards(state, seat, choice, chosenIds, context.random, events)
+    return { state, events }
+  }
+
+  if (choice.kind === 'ice-pulse') {
+    const index = player.ice.findIndex(card => card.id === picked.id)
+    if (index < 0) throw new TypeError('Confirmed pulse is no longer in ice')
+    player.ice.splice(index, 1)
+    events.push(visible('ice-played', { seat, card: { id: picked.id, cardId: picked.cardId } }))
+    frame(state).queue.unshift(...effectTasks(snapshot, seat, picked, 'play', null),
+      { type: 'discard-played-ice', seat, card: picked })
+    return { state, events }
+  }
+
   if (choice.kind === 'recover-discard') {
     const cards: { id: string; cardId: string }[] = []
     for (const chosenId of chosenIds) {
@@ -650,11 +739,11 @@ function officialChoices(current: ChoiceFrame, snapshot: CardPoolSnapshot): Effe
     candidates: current.cards.map(({ id, cardId }) => ({
       id, payload: { cardId, name: officialCard(snapshot, cardId).name },
     })),
-    count: current.kind === 'discard-hand' || current.kind === 'hand-cost' || current.kind === 'search-deck' || current.kind === 'recover-discard' ? current.amount : 1,
+    count: current.kind === 'discard-hand' || current.kind === 'hand-cost' || current.kind === 'search-deck' || current.kind === 'recover-discard' || current.kind === 'zone-move' ? current.amount : 1,
     mode: current.kind === 'hand-cost' ? 'condition' : 'result',
     ordered: false,
     canPass: current.kind === 'response' || ('canPass' in current && current.canPass === true),
-    visibility: current.kind === 'response' || current.kind === 'discard-hand' || current.kind === 'hand-cost' || current.kind === 'look-pick' || current.kind === 'search-deck' ? 'owner' : 'public',
+    visibility: current.kind === 'response' || current.kind === 'discard-hand' || current.kind === 'hand-cost' || current.kind === 'look-pick' || current.kind === 'search-deck' || (current.kind === 'zone-move' && current.from === 'hand') ? 'owner' : 'public',
   }
 }
 
@@ -773,7 +862,8 @@ function play(
   const targets = action.targets ?? []
   const trigger = card.kind === 'unit' ? 'enter' : 'play'
   const steps = effectsFor(snapshot, instance, trigger)
-  const first = steps[0]
+  const first = steps.find(effect => effect.type !== 'lock-field' && effect.type !== 'lock-own-attacks')
+  if (first?.type === 'bounce-enemy-board' && !state.seats[opposingSeat(state, seat)].board.length) return reject('invalid-target')
   if (first?.type === 'hand-cost' && !first.canPass && player.hand.length - 1 < first.amount) return reject('hand-cost-unavailable')
   const costs = steps.filter(effect => effect.type === 'pay-life')
   if (costs.some(cost => cost.amount !== 'half' && player.hp <= cost.amount)) return reject('life-cost-unavailable')

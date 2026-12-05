@@ -3,10 +3,21 @@ import type { CardPoolSnapshot, SeatId } from './rules'
 
 export const OFFICIAL_RULES_VERSION = '1'
 
-export type OfficialTrigger = 'play' | 'enter' | 'death' | 'skill' | ResponseTrigger
+export type OfficialTrigger = 'play' | 'enter' | 'death' | 'skill' | 'own-unit-died' | ResponseTrigger
+
+type EffectZone = 'deck' | 'hand' | 'discard' | 'ice'
+
+type ZoneMove = { readonly from: EffectZone; readonly to: EffectZone; readonly shuffle?: boolean }
 
 type ResponseTrigger = 'attack-core' | 'attack-unit' | 'enemy-enter' | 'enemy-spell' | 'enemy-targeted-spell' | 'enemy-attacking'
 export type OfficialEffect =
+  | (ZoneMove & { readonly type: 'move-zone-cards'; readonly amount: number | 'all'; readonly choose?: boolean;
+      readonly nonAce?: boolean; readonly requiredForFollowingSteps?: boolean })
+  | { readonly type: 'ice-play-pulse' }
+  | { readonly type: 'ice-buff-source'; readonly per: number; readonly attack: number; readonly health: number }
+  | { readonly type: 'draw-per-ice'; readonly per: number; readonly cap: number }
+  | { readonly type: 'bounce-enemy-board' }
+  | { readonly type: 'stow-dead-unit'; readonly draw: number }
   | { readonly type: 'damage-unit'; readonly amount: number; readonly target: 'any' | 'own' | 'enemy'; readonly pierce?: boolean; readonly requiresShield?: boolean }
   | { readonly type: 'draw-if-killed'; readonly amount: number }
   | { readonly type: 'draw-by-deck-total'; readonly base: number; readonly divisor: number; readonly cap: number }
@@ -112,6 +123,8 @@ type RuleTask =
 type ChoiceFrame =
   | { readonly kind: 'response'; readonly seat: SeatId; readonly trigger: ResponseTrigger; readonly targetId?: string;
       readonly cards: readonly OfficialCardInstance[] }
+  | (ZoneMove & { readonly kind: 'zone-move'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[]; readonly amount: number })
+  | { readonly kind: 'ice-pulse'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[] }
   | { readonly kind: 'ice'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[] }
   | { readonly kind: 'discard-hand'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[]; readonly amount: number }
   | { readonly kind: 'hand-cost'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[]; readonly amount: number; readonly canPass: boolean; readonly sourceId: string; readonly targetId: string | null; readonly onSelect: readonly OfficialEffect[] }
@@ -129,7 +142,7 @@ interface EffectFrame {
   choice: ChoiceFrame | null
 }
 
-export type { ChoiceFrame, RuleTask }
+export type { ChoiceFrame, RuleTask, ZoneMove }
 
 export interface OfficialMatchState {
   readonly seatOrder: readonly [SeatId, SeatId]
