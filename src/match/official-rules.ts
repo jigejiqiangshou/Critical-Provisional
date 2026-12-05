@@ -124,9 +124,11 @@ function unitAttack(snapshot: CardPoolSnapshot, player: OfficialSeatState, unit:
 }
 
 function recordDeployment(snapshot: CardPoolSnapshot, player: OfficialSeatState, unit: OfficialUnit, evolution = false): void {
-  player.deployedThisTurn = true
-  player.charge = 0
-  unit.attackBonus += (player.mightBuff ?? 0) + (player.tideBuff ?? 0)
+  if (!evolution) {
+    player.deployedThisTurn = true
+    player.charge = 0
+    unit.attackBonus += (player.mightBuff ?? 0) + (player.tideBuff ?? 0)
+  }
   applyOfficialEntryAuras(unit, player.board, cardDataOf(snapshot), evolution)
 }
 
@@ -790,9 +792,16 @@ function performTask(context: RuleContext<OfficialMatchState>) {
       frame(state).queue.unshift(...tasks, { type: 'response', seat: task.seat, trigger: 'own-attack-settled' })
       break
     }
-    case 'resume-choice':
-      frame(state).choice = task.choice
+    case 'resume-choice': {
+      if (outcome(state)) break
+      const choice = task.choice
+      const fromDeck = choice.kind === 'look-pick' || choice.kind === 'search-deck' ||
+        (choice.kind === 'place-unit-from-zone' && choice.from === 'deck')
+      frame(state).choice = fromDeck
+        ? { ...choice, cards: choice.cards.filter(card => player.deck.some(item => item.id === card.id)) }
+        : choice
       break
+    }
     case 'attack':
       finishAttack(state, snapshot, task, events)
       break
@@ -1052,6 +1061,11 @@ function officialChoices(current: ChoiceFrame, snapshot: CardPoolSnapshot): Effe
   }
 }
 
+function runsBeforeAnswer(task: RuleTask, state: Readonly<OfficialMatchState>): boolean {
+  return (task.type === 'response' && task.trigger === 'enemy-enter') ||
+    (task.type === 'draw-on-play' && state.seats[task.seat].chainDraw === true)
+}
+
 const settlement: EffectProgram<OfficialMatchState, VisibleRuleEvent> = {
   entry: 'dispatch',
   steps: {
@@ -1060,23 +1074,23 @@ const settlement: EffectProgram<OfficialMatchState, VisibleRuleEvent> = {
       next: ({ state, snapshot }) => {
         const current = state.effect
         if (current?.choice) {
-          const entryResponse = current.queue.find(task => task.type === 'response' && task.trigger === 'enemy-enter')
-          if (entryResponse && effectChoiceNeedsAnswer(officialChoices(current.choice, snapshot))) return 'yield-entry-choice'
+          if (current.choice.kind !== 'response' && current.queue.some(task => runsBeforeAnswer(task, state)) &&
+            effectChoiceNeedsAnswer(officialChoices(current.choice, snapshot))) return 'yield-choice'
           return 'choice'
         }
         if (state.effect?.queue.length) return 'task'
         return state.effect?.deferredDeath.length && !outcome(state) ? 'flush-deferred' : 'clear'
       },
     },
-    'yield-entry-choice': {
+    'yield-choice': {
       kind: 'apply',
       apply: ({ state }) => {
         const next = structuredClone(state)
         const current = frame(next)
         const choice = selection(next)
-        const responseIndex = current.queue.findIndex(task => task.type === 'response' && task.trigger === 'enemy-enter')
-        const [response] = current.queue.splice(responseIndex, 1)
-        current.queue.unshift(response, { type: 'resume-choice', seat: choice.seat, choice })
+        const preceding = current.queue.filter(task => runsBeforeAnswer(task, next))
+        current.queue = [...preceding, { type: 'resume-choice', seat: choice.seat, choice },
+          ...current.queue.filter(task => !runsBeforeAnswer(task, next))]
         current.choice = null
         return { state: next }
       },
@@ -1181,7 +1195,8 @@ function play(
   if (data.oncePerTurn && player.usedCardIds.includes(card.id)) return reject('card-already-used')
   if (!summonAllowed(state, snapshot, seat, instance)) return reject('summon-condition-failed')
 
-  if (action.type === 'evolve' || data.evolveFrom?.length) {
+  const evolves = action.type === 'evolve' || !!data.evolveFrom?.length
+  if (evolves) {
     const baseIndex = player.board.findIndex(unit => unit.id === targetId)
     const base = player.board[baseIndex]
     if (!base || targets.length !== 1 || !data.evolveFrom?.includes(base.cardId)) return reject('invalid-evolution-target')
@@ -1233,9 +1248,9 @@ function play(
       { type: 'spell', seat, card: instance, targetId },
     ], events)
   }
-  if (card.kind === 'unit' && action.type !== 'evolve' && !data.evolveFrom?.length)
+  if (card.kind === 'unit' && !evolves)
     tasks.push({ type: 'response', seat: opposingSeat(state, seat), trigger: 'enemy-enter', targetId: instance.id })
-  tasks.push({ type: 'draw-on-play', seat })
+  if (!evolves && (card.kind !== 'ace' || targetId === null)) tasks.push({ type: 'draw-on-play', seat })
   return resolveEffects(context, state, tasks, events)
 }
 
