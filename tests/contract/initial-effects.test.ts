@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import fixture from '../baseline/fixtures.json'
 import sources from '../../src/deck-catalog/legacy-card-sources.json'
-import { assertInitialEffectsReady, validateInitialEffectAudits, initialEffectDefinitions } from '../../src/deck-catalog/effect-definitions'
+import { assertInitialEffectsReady, buildInitialEffectCards, validateInitialEffectAudits, initialEffectDefinitions } from '../../src/deck-catalog/effect-definitions'
 
 describe('independent first release effect acceptance', () => {
   it('accounts for each card in both legacy game sources and its printed face', () => {
@@ -22,6 +22,21 @@ describe('independent first release effect acceptance', () => {
 
   it('allows the first release only after every source entry is implemented and reviewed', () => {
     expect(() => assertInitialEffectsReady()).not.toThrow()
+  })
+
+  it('materializes a unique stable card for every audited source and rejects a missing card', () => {
+    const cards = buildInitialEffectCards()
+    expect(cards).toHaveLength(sources.length)
+    expect(new Set(cards.map(card => card.id)).size).toBe(sources.length)
+    expect(cards.map(card => card.name)).toEqual(sources.map(source => source.name))
+    for (const [index, card] of cards.entries()) {
+      const source = sources[index].declaration
+      expect(card.kind).toBe(source.type)
+      expect(card.data.attr).toBe(source.attr)
+      if ('atk' in source) expect(card.data.attack).toBe(source.atk)
+      if ('hp' in source) expect(card.data.health).toBe(source.hp)
+    }
+    expect(() => assertInitialEffectsReady(cards.slice(1))).toThrow('Missing release card')
   })
 
   it('rejects missing, unknown and incomplete source audits', () => {
