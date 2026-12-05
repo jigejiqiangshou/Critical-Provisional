@@ -22,6 +22,19 @@ it('independently compares the generated inventory with both original pages', ()
   }
 })
 
+it('traces every current registration to the exact legacy declaration and rules-bearing field', () => {
+  const byName = new Map(sources.map(row => [row.name, row]))
+  for (const definition of initialEffectDefinitions) {
+    const row = byName.get(definition.legacyName)
+    if (!row) throw new Error(`Unknown legacy source for ${definition.cardId}`)
+    const [, line, field] = /^quote\/临界·模块化·2D版\.html:(\d+) (\S+)$/.exec(definition.source) ?? []
+    expect(Number(line), definition.cardId).toBe(row.line2d)
+    expect([
+      ...row.ruleFields, ...row.sourceSteps.map(step => step.path),
+    ], definition.cardId).toContain(field)
+  }
+})
+
 it.each([
   ['unrecognized trigger', { trigger: 'not-a-trigger' }, 'Unknown trigger'],
   ['unimplemented effect', { trigger: 'skill', steps: [{ type: 'not-an-effect' }] }, 'Unimplemented effect'],
