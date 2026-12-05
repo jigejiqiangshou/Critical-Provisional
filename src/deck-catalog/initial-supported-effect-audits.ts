@@ -835,4 +835,67 @@ export const supportedEffectAudits: readonly EffectAudit[] = [
     fields: { effect: { kind: 'effect', reference: 'play:steal-unit' } },
     steps: { effect: 'play:0:steal-unit' },
   },
+  {
+    // The targeted skill locks the source. Divine activation requires three 朱雀 units.
+    legacyName: '朱雀·陵光',
+    cardId: 'initial:lingguang',
+    sourceDigest: 'a6fd13407fd3e338872fa3781322358566472247446574ec93f0c9f1cfd301f6',
+    approvedDefinitions: [{ trigger: 'enter', steps: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'spell', attr: '朱雀' }] }, { trigger: 'skill', steps: [{ type: 'damage-unit', amount: 5, target: 'enemy' }] }],
+    fields: { enter: { kind: 'effect', reference: 'enter:search-deck' }, kw: { kind: 'core', reference: 'kw' }, evolveFrom: { kind: 'core', reference: 'evolveFrom' }, divine: { kind: 'core', reference: 'divine' }, skill: { kind: 'effect', reference: 'skill:damage-unit' } },
+    steps: { 'enter.0': 'enter:0:search-deck', 'skill.effect': 'skill:0:damage-unit' },
+  },
+  {
+    // Its shield skill includes the source. Divine activation grants guard and attack to all friendly units.
+    legacyName: '玄武·执明',
+    cardId: 'initial:xuanwuzhiming',
+    sourceDigest: '0c8990b4dc9e97a369d9a2faed1c2af639403b6fa5fcd799082c202765f74aeb',
+    approvedDefinitions: [{ trigger: 'skill', steps: [{ type: 'shield-all-own', amount: 2, excludeSource: false }] }, { trigger: 'enter', steps: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'spell', attr: '玄武' }] }],
+    fields: { enter: { kind: 'effect', reference: 'enter:search-deck' }, kw: { kind: 'core', reference: 'kw' }, evolveFrom: { kind: 'core', reference: 'evolveFrom' }, evoStage: { kind: 'core', reference: 'evoStage' }, divine: { kind: 'core', reference: 'divine' }, skill: { kind: 'effect', reference: 'skill:shield-all-own' } },
+    steps: { 'enter.0': 'enter:0:search-deck', 'skill.effect': 'skill:0:shield-all-own' },
+  },
+  {
+    // The attack bonus requires a shielded target. The legacy divine applies its modifiers to existing 白虎 units at activation.
+    legacyName: '白虎·监兵',
+    cardId: 'initial:jianbing',
+    sourceDigest: 'c2e9f95536c5753715344719923ba560f468bec4bf3de10d986bdc5055b69957',
+    approvedDefinitions: [{ trigger: 'enter', steps: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'spell', attr: '白虎' }] }, { trigger: 'attack-unit', steps: [{ type: 'bonus-vs-shield', amount: 3 }] }],
+    fields: { enter: { kind: 'effect', reference: 'enter:search-deck' }, kw: { kind: 'core', reference: 'kw' }, evolveFrom: { kind: 'core', reference: 'evolveFrom' }, evoStage: { kind: 'core', reference: 'evoStage' }, divine: { kind: 'core', reference: 'divine' }, passive: { kind: 'effect', reference: 'attack-unit:bonus-vs-shield' } },
+    steps: { 'enter.0': 'enter:0:search-deck', passive: 'attack-unit:0:bonus-vs-shield' },
+  },
+  {
+    // Its skill buffs one own unit. Divine activation requires four units and allows new units to attack while active.
+    legacyName: '青龙·孟章',
+    cardId: 'initial:mengzhang',
+    sourceDigest: '9c41089a6e954487fc30c98df97df66efa3bf0b1eca994a392ae632e5e5de5f8',
+    approvedDefinitions: [{ trigger: 'enter', steps: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'spell', attr: '青龙' }] }, { trigger: 'skill', steps: [{ type: 'buff-unit', target: 'own', attack: 2, health: 2 }] }],
+    fields: { enter: { kind: 'effect', reference: 'enter:search-deck' }, kw: { kind: 'core', reference: 'kw' }, evolveFrom: { kind: 'core', reference: 'evolveFrom' }, evoStage: { kind: 'core', reference: 'evoStage' }, divine: { kind: 'core', reference: 'divine' }, skill: { kind: 'effect', reference: 'skill:buff-unit' } },
+    steps: { 'enter.0': 'enter:0:search-deck', 'skill.effect': 'skill:0:buff-unit' },
+  },
+  {
+    // Resolve the optional deck search before drawing for ice. 返照 shuffles the new deck.
+    legacyName: '百川·东到海',
+    cardId: 'initial:baichuan',
+    sourceDigest: '943614be439374c9aa82940f8f1ba39381375fbd30811b421aee13d4ff3ee517',
+    approvedDefinitions: [{ trigger: 'enter', steps: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'spell', attr: '百川' }, { type: 'draw-per-ice', per: 3, cap: 3 }] }],
+    fields: { enter: { kind: 'effect', reference: 'enter:search-deck' }, kw: { kind: 'core', reference: 'kw' }, evolveFrom: { kind: 'core', reference: 'evolveFrom' }, evoStage: { kind: 'core', reference: 'evoStage' }, divine: { kind: 'core', reference: 'divine' } },
+    steps: { 'enter.0': 'enter:0:search-deck', 'enter.1': 'enter:1:draw-per-ice' },
+  },
+  {
+    // Choose a 白虎 unit for +3 attack, then transfer the sacrificed source to discard without a death trigger.
+    legacyName: '白额虎',
+    cardId: 'initial:baiehu',
+    sourceDigest: '9103fa99fddbe3f15baa9363f99c7e55d02f4dc451151095a7758ac655d5a00a',
+    approvedDefinitions: [],
+    fields: { kw: { kind: 'core', reference: 'kw' }, sacrifice: { kind: 'core', reference: 'sacrifice' } },
+    steps: {},
+  },
+  {
+    // Transfer the source to discard without a death trigger before the mandatory draw.
+    legacyName: '牺木',
+    cardId: 'initial:ximu',
+    sourceDigest: 'bf0585d7a17310f27220bbd46e5f682a09b06db43bdcb2b60fab9970dcd6e278',
+    approvedDefinitions: [],
+    fields: { kw: { kind: 'core', reference: 'kw' }, sacrifice: { kind: 'core', reference: 'sacrifice' } },
+    steps: {},
+  },
 ]
