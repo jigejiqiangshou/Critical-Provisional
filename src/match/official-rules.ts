@@ -34,7 +34,7 @@ type OfficialResolution = RuleResolution<OfficialMatchState, EffectContinuation,
 const capabilities = Object.freeze({
   triggers: Object.freeze(['play', 'enter', 'death', 'skill', 'attack-core', 'attack-unit', 'enemy-enter', 'enemy-spell', 'enemy-targeted-spell', 'enemy-attacking', 'own-unit-died', 'after-attack', 'core-damaged', 'own-attack-settled'] as const satisfies readonly OfficialTrigger[]),
   effects: Object.freeze([
-    'swap-deck-discard', 'damage-highest-enemy', 'grant-attack-pierce', 'register-draw-on-play',
+    'swap-deck-discard', 'draw-and-play-into-ice', 'damage-highest-enemy', 'grant-attack-pierce', 'register-draw-on-play',
     'move-zone-cards', 'ice-play-pulse', 'ice-buff-source', 'draw-per-ice', 'bounce-enemy-board', 'stow-dead-unit',
     'reflect-core-damage', 'prevent-core-damage', 'damage-core-per-discarded-unit',
     'damage-unit', 'draw', 'register-death-attack-bonus', 'ice-draw-pick', 'cancel-attack', 'cancel-spell',
@@ -324,6 +324,25 @@ function executeEffect(
   const { seat, sourceId, targetId, effect } = task
   const player = state.seats[seat]
   switch (effect.type) {
+    case 'draw-and-play-into-ice': {
+      const next = player.deck[0]
+      draw(state, seat, 1, events)
+      if (!next) break
+      player.hand.pop()
+      if (effect.amount > 1) frame(state).queue.unshift({
+        ...task, effect: { ...effect, amount: effect.amount - 1 },
+      })
+      if (!canPlayFromIce(state, snapshot, seat, next)) {
+        player.discard.push(next)
+        events.push(visible('ice-discarded', { seat, card: next }))
+        break
+      }
+      const trigger = officialCard(snapshot, next.cardId).kind === 'unit' ? 'enter' : 'play'
+      events.push(visible('ice-played', { seat, card: next }))
+      frame(state).queue.unshift(...directPlayTasks(snapshot, seat, next, trigger, null),
+        { type: 'stow-played-ice', seat, card: next })
+      break
+    }
     case 'swap-deck-discard': {
       const priorDeck = player.deck.slice().reverse()
       const newDeck = player.discard.slice()
@@ -640,6 +659,10 @@ function performTask(context: RuleContext<OfficialMatchState>) {
     case 'effect':
       executeEffect(state, snapshot, random, task, events)
       break
+    case 'stow-played-ice':
+      player.ice.push(task.card)
+      events.push(visible('ice-stowed', { seat: task.seat, card: task.card }))
+      break
     case 'discard-played-ice':
       player.discard.push(task.card)
       events.push(visible('ice-discarded', { seat: task.seat, card: { id: task.card.id, cardId: task.card.cardId } }))
@@ -709,6 +732,12 @@ function boardFull(player: OfficialSeatState) {
   return player.board.length >= (player.iceEnabled ? 4 : 5)
 }
 
+function canPlayFromIce(state: OfficialMatchState, snapshot: CardPoolSnapshot, seat: SeatId, candidate: OfficialCardInstance): boolean {
+  const card = officialCard(snapshot, candidate.cardId)
+  return card.kind !== 'ace' && (card.kind !== 'unit' ||
+    !boardFull(state.seats[seat]) && !officialCardData(card).evolveFrom?.length && summonAllowed(state, snapshot, seat, candidate))
+}
+
 function directPlayTasks(
   snapshot: CardPoolSnapshot, seat: SeatId, card: OfficialCardInstance, trigger: 'enter' | 'play', targetId: string | null,
 ): RuleTask[] {
@@ -719,6 +748,9 @@ function directPlayTasks(
         case 'damage-unit':
         case 'draw':
         case 'ice-draw-pick':
+        case 'draw-per-ice':
+        case 'ice-play-pulse':
+        case 'draw-and-play-into-ice':
         case 'heal-core':
         case 'shield-core':
         case 'stun-unit':
@@ -732,6 +764,8 @@ function directPlayTasks(
         case 'pay-life':
         case 'destroy-unit':
           return [effect]
+        case 'move-zone-cards':
+          return [{ ...effect, choose: false }]
         case 'damage-all-enemies':
           return effect.pierce ? [] : [effect]
         default:
@@ -856,7 +890,11 @@ function applyChoice(context: RuleContext<OfficialMatchState>, chosenIds: readon
     events.push(visible('ice-returned', { seat, card: { id: picked.id, cardId: picked.cardId } }))
   } else {
     const trigger = card.kind === 'unit' ? 'enter' : 'play'
-    if (card.kind === 'unit') player.board.push(newUnit(snapshot, picked))
+    if (card.kind === 'unit') {
+      const unit = newUnit(snapshot, picked)
+      unit.canAttack = divineGrantsEnteringRush(player)
+      player.board.push(unit)
+    }
     events.push(visible('ice-played', { seat, card: { id: picked.id, cardId: picked.cardId } }))
     frame(state).queue.unshift(...directPlayTasks(snapshot, seat, picked, trigger, card.kind === 'unit' ? picked.id : null),
       ...(card.kind === 'unit' ? [] : [{ type: 'discard-played-ice' as const, seat, card: picked }]))

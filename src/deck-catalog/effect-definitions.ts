@@ -1,6 +1,7 @@
 import type { OfficialEffect, OfficialTrigger } from '../match/official-state'
 import { validateInitialEffectAudits as validateAudits } from './initial-effect-audit'
 import type { EffectAudit } from './initial-effect-audit'
+import { initialDivineDefinitions, initialSacrificeDefinitions } from './initial-divine-definitions'
 import { supportedEffectAudits } from './initial-supported-effect-audits'
 import type { Card } from './catalog'
 
@@ -594,6 +595,12 @@ export const initialEffectDefinitions: readonly InitialEffectDefinition[] = [
     source: 'quote/临界·模块化·2D版.html:688 effect',
     trigger: 'play', steps: [{ type: 'register-draw-on-play' }],
   },
+  {
+    cardId: 'initial:shuchuan', legacyName: '输川',
+    source: 'quote/临界·模块化·2D版.html:693 skill.effect',
+    trigger: 'skill', steps: [{ type: 'move-zone-cards', from: 'deck', to: 'discard', amount: 3 },
+      { type: 'draw-and-play-into-ice', amount: 2 }],
+  },
 ]
 
 const effectAudits: readonly EffectAudit[] = [
@@ -617,7 +624,9 @@ const effectAudits: readonly EffectAudit[] = [
 ]
 
 export function validateInitialEffectAudits(audits: readonly EffectAudit[], cards?: readonly Card[], rulesVersion?: string): void {
-  validateAudits(audits, initialEffectDefinitions, cards, rulesVersion)
+  validateAudits(audits, initialEffectDefinitions, cards, rulesVersion, {
+    divine: initialDivineDefinitions, sacrifice: initialSacrificeDefinitions,
+  })
 }
 
 export function assertInitialEffectsReady(cards?: readonly Card[], rulesVersion?: string): void {

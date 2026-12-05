@@ -13,6 +13,7 @@ type ZoneMove = { readonly from: EffectZone; readonly to: EffectZone; readonly s
 type ResponseTrigger = 'attack-core' | 'attack-unit' | 'enemy-enter' | 'enemy-spell' | 'enemy-targeted-spell' | 'enemy-attacking' | 'core-damaged' | 'own-attack-settled'
 export type OfficialEffect =
   | { readonly type: 'swap-deck-discard' }
+  | { readonly type: 'draw-and-play-into-ice'; readonly amount: number }
   | { readonly type: 'damage-highest-enemy'; readonly amount: number }
   | { readonly type: 'grant-attack-pierce'; readonly attr: string }
   | { readonly type: 'register-draw-on-play' }
@@ -129,6 +130,7 @@ type RuleTask =
   | { readonly type: 'effect'; readonly seat: SeatId; readonly sourceId: string;
       readonly targetId: string | null; readonly effect: OfficialEffect; readonly originSeat?: SeatId; readonly timing?: 'immediate' | 'after-action' }
   | { readonly type: 'death-bonuses'; readonly seat: SeatId }
+  | { readonly type: 'stow-played-ice'; readonly seat: SeatId; readonly card: OfficialCardInstance }
   | { readonly type: 'discard-played-ice'; readonly seat: SeatId; readonly card: OfficialCardInstance }
   | { readonly type: 'resume-choice'; readonly seat: SeatId; readonly choice: ChoiceFrame }
   | { readonly type: 'spell'; readonly seat: SeatId; readonly card: OfficialCardInstance; readonly targetId: string | null }
