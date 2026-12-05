@@ -28,3 +28,17 @@ it.each(['2d', '3d'] as const)('%s: player 烈焰奔袭 can buff an allied 玄�
   expect(run.steps[1].state.seats.A.hand).toHaveLength(0)
   expect(run.steps[1].state.seats.A.board[0]).toMatchObject({ atk: 3, canAttack: true })
 })
+
+it.each(['2d', '3d'] as const)('%s: 烬鸢 damages the strongest enemy only on its own death', async edition => {
+  for (const name of ['毕方', '烬鸢']) {
+    const run = await captureLegacyScenario(edition, {
+      initial: { ...fixture, seats: {
+        A: { ap: 1, board: [{ name: '朱厌', canAttack: true }, { name: '火鸦' }] },
+        B: { board: [{ name, hp: 1 }, { name: '烬鸢' }] },
+      } },
+      steps: [{ action: { name: 'startAttack', args: [0] } }, { action: { name: 'chooseUnit', args: ['top', 0] } }],
+    }) as { steps: { state: { seats: { A: { board: { hp: number }[] }; B: { board: unknown[] } } } }[] }
+    expect(run.steps[1].state.seats.B.board).toHaveLength(1)
+    expect(run.steps[1].state.seats.A.board.map(unit => unit.hp)).toEqual([name === '烬鸢' ? 2 : 4, 2])
+  }
+})
