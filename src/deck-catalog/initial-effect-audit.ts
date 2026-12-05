@@ -91,7 +91,10 @@ function verifyTrigger(definition: InitialEffectDefinition, path: string, source
   }
   if (field === 'onEvent') {
     const event = record(source.declaration.onEvent)
-    if (event?.trigger === 'unitDeath' && event.side === 'own' && trigger === 'own-unit-died') return
+    if (event?.trigger === 'unitDeath' && event.side === 'own') {
+      const type = record(event.effect)?.type
+      if ((type === 'unit' && trigger === 'death') || (type === 'bcDeadToIce' && trigger === 'own-unit-died')) return
+    }
   }
   if (field === 'overheat' && trigger === 'after-attack') return
   throw new TypeError(`Unsupported source trigger: ${source.name}.${path} (${trigger})`)
@@ -167,6 +170,9 @@ const effectParameters: Readonly<Record<string, {
   'draw-per-ice': { required: { per: positive, cap: positive } },
   'bounce-enemy-board': { required: {} },
   'stow-dead-unit': { required: { draw: positive } },
+  'damage-highest-enemy': { required: amount },
+  'grant-attack-pierce': { required: { attr } },
+  'register-draw-on-play': { required: {} },
 }
 
 function verifyParameters(
@@ -210,6 +216,7 @@ function verifySteps(definition: InitialEffectDefinition, path: string, effects:
           (type === 'cancel-attack' && !['attack-core', 'attack-unit', 'enemy-attacking'].includes(trigger)) ||
           (type === 'cancel-spell' && !['enemy-spell', 'enemy-targeted-spell'].includes(trigger)) ||
           (type === 'stow-dead-unit' && trigger !== 'own-unit-died') ||
+          (type === 'damage-highest-enemy' && (trigger !== 'death' || path !== 'onEvent.effect')) ||
           ((type === 'reflect-core-damage' || type === 'prevent-core-damage') && trigger !== 'core-damaged') ||
           (type === 'damage-core-per-discarded-unit' && trigger !== 'own-attack-settled') ||
           (path === 'overheat' && (type !== 'damage-unit' || parameters.target !== 'own')) ||
@@ -247,7 +254,8 @@ const legacyStepTypes: Readonly<Record<string, readonly string[]>> = {
   rushAtk: ['buff-unit'], search: ['search-deck'], shieldAll: ['shield-all-own'],
   shieldAllOthers: ['shield-all-own'], shieldUnit: ['shield-unit'],
   stun: ['stun-unit'], stunAttack: ['stun-unit'], stunAttacker: ['stun-unit'],
-  unit: ['damage-unit'], vsShieldUnit: ['damage-unit'],
+  unit: ['damage-unit', 'damage-highest-enemy'], vsShieldUnit: ['damage-unit'],
+  ignoreShieldAll: ['grant-attack-pierce'], chainDraw: ['register-draw-on-play'],
 }
 
 function declarationAt(source: LegacySource, path: string): unknown {
@@ -287,6 +295,7 @@ function verifyStepOrigin(source: LegacySource, path: string, step: OfficialEffe
   }
   if (step.type === 'draw-per-ice') return step.per === legacy?.per && step.cap === legacy?.cap
   if (step.type === 'stow-dead-unit') return step.draw === legacy?.draw
+  if (type === 'ignoreShieldAll') return record(step)?.attr === record(legacy?.filter)?.attr
   if (type === 'payLifeHalf') return step.type === 'pay-life' && step.amount === 'half'
   if (type === 'healShieldCore') {
     return step.type === 'heal-core' && step.amount === legacy?.heal ||
