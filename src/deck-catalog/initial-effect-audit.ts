@@ -124,7 +124,7 @@ const effectParameters: Readonly<Record<string, {
   readonly optional?: Readonly<Record<string, Parameter>>
 }>> = {
   'damage-unit': { required: { ...amount, target }, optional: { pierce: boolean, requiresShield: boolean } },
-  'draw-if-killed': { required: amount },
+  'draw-if-killed': { required: amount, optional: { requiresEffectQueue: boolean } },
   'draw-by-deck-total': { required: { base: positive, divisor: positive, cap: positive } },
   'draw-if-discarded-unit': { required: amount },
   'buff-if-discarded-attribute': { required: { attr, ...amount } },
@@ -132,7 +132,7 @@ const effectParameters: Readonly<Record<string, {
   'dispel-unit': { required: { target: oneOf('any') } },
   'damage-all-enemies': { required: { ...amount, pierce: boolean } },
   'destroy-unit': { required: targeted },
-  'stun-unit': { required: targeted },
+  'stun-unit': { required: targeted, optional: { requiresTarget: boolean } },
   'immunize-unit': { required: targeted },
   'shield-unit': { required: { ...amount, target } },
   'buff-unit': { required: { target, attack: integer, health: integer }, optional: { rush: boolean, attr } },
@@ -308,6 +308,12 @@ function verifyStepOrigin(source: LegacySource, path: string, effect: OfficialEf
   if (step.type === 'move-zone-cards' && Object.hasOwn(legacyZoneMoves, type)) {
     const { type: _type, ...parameters } = step
     return sameValue(parameters, { amount: legacy?.n, ...legacyZoneMoves[type] })
+  }
+  if (step.type === 'stun-unit') {
+    if (step.requiresTarget !== (type === 'stunAttack' ? false : undefined)) return false
+  }
+  if (step.type === 'draw-if-killed') {
+    if (step.requiresEffectQueue !== (path.startsWith('trap.effect.') ? true : undefined)) return false
   }
   if (step.type === 'place-unit-from-zone') {
     return step.amount === legacy?.n && step.from === (type === 'revive' ? 'discard' : 'deck') &&
