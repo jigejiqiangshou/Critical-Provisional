@@ -268,11 +268,26 @@ function declarationAt(source: LegacySource, path: string): unknown {
   }, source.declaration)
 }
 
-function verifyStepOrigin(source: LegacySource, path: string, step: OfficialEffect): boolean {
+const legacyZoneMoves: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
+  bcGraveToIce: { from: 'discard', to: 'ice', choose: true },
+  bcDeckToGrave: { from: 'deck', to: 'discard' },
+  bcHandToIce: { from: 'hand', to: 'ice', choose: true, nonAce: true },
+  bcDeckToIce: { from: 'deck', to: 'ice' },
+  bcIceToDeck: { from: 'ice', to: 'deck', amount: 'all', shuffle: true },
+  bcHandToDeck: { from: 'hand', to: 'deck', choose: true, nonAce: true, shuffle: true,
+    requiredForFollowingSteps: true },
+}
+
+function verifyStepOrigin(source: LegacySource, path: string, effect: OfficialEffect): boolean {
+  const step = record(effect)!
   const legacy = record(declarationAt(source, path))
   const type = legacy?.type
   if (typeof type !== 'string' || !Object.hasOwn(legacyStepTypes, type) ||
-      !legacyStepTypes[type].includes(step.type)) return false
+      typeof step.type !== 'string' || !legacyStepTypes[type].includes(step.type)) return false
+  if (step.type === 'move-zone-cards' && Object.hasOwn(legacyZoneMoves, type)) {
+    const { type: _type, ...parameters } = step
+    return sameValue(parameters, { amount: legacy?.n, ...legacyZoneMoves[type] })
+  }
   if (step.type === 'search-deck') {
     const filter = record(legacy?.filter)
     if (!filter) return false
@@ -297,7 +312,7 @@ function verifyStepOrigin(source: LegacySource, path: string, step: OfficialEffe
   }
   if (step.type === 'draw-per-ice') return step.per === legacy?.per && step.cap === legacy?.cap
   if (step.type === 'stow-dead-unit') return step.draw === legacy?.draw
-  if (type === 'ignoreShieldAll') return record(step)?.attr === record(legacy?.filter)?.attr
+  if (type === 'ignoreShieldAll') return step.attr === record(legacy?.filter)?.attr
   if (type === 'payLifeHalf') return step.type === 'pay-life' && step.amount === 'half'
   if (type === 'healShieldCore') {
     return step.type === 'heal-core' && step.amount === legacy?.heal ||
