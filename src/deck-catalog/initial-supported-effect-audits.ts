@@ -55,7 +55,7 @@ export const supportedEffectAudits: readonly EffectAudit[] = [
     steps: { passive: 'attack-core:0:bonus-core-attack' },
   },
   {
-    // The legacy core-target path omits pre-strike. A unit killed by pre-strike takes no regular hit.
+    // Legacy core attacks omit pre-strike. The migrated core applies the documented T045 ruling.
     legacyName: '朱厌',
     cardId: 'initial:zhuyan',
     sourceDigest: 'ac2bae2af91a2a4fc0e089ab3179961d91b13cb37533f85b4c8d098b31609a4b',
@@ -408,7 +408,7 @@ export const supportedEffectAudits: readonly EffectAudit[] = [
     legacyName: '汇流',
     cardId: 'initial:baichuan-huiliu',
     sourceDigest: '54ef0762a41f65b3d518857b5049ebe1e6afbb913c650eef725a374fda10513d',
-    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'move-zone-cards', from: 'hand', to: 'deck', amount: 1, choose: true, nonAce: true, shuffle: true, requiredForFollowingSteps: true }, { type: 'search-deck', canPass: true, amount: 1, names: ['输川', '引流', '承波', '蓄塘'] }] }],
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'move-zone-cards', from: 'hand', to: 'deck', amount: 1, choose: true, nonAce: true, shuffle: true, requiredForFollowingSteps: true }, { type: 'search-deck', canPass: true, amount: 1, noTier: true, names: ['输川', '引流', '承波', '蓄塘'] }] }],
     fields: { effect: { kind: 'effect', reference: 'play:move-zone-cards' } },
     steps: { 'effect.0': 'play:0:move-zone-cards', 'effect.1': 'play:1:search-deck' },
   },
@@ -417,7 +417,7 @@ export const supportedEffectAudits: readonly EffectAudit[] = [
     legacyName: '归源',
     cardId: 'initial:guiyuan',
     sourceDigest: '22f7706d936a296a22832368f872d5f0b15490d90d9055e5dd304fd872a1a7b8',
-    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'search-deck', canPass: true, amount: 1, names: ['输川', '引流', '承波', '蓄塘'] }] }],
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'search-deck', canPass: true, amount: 1, noTier: true, names: ['输川', '引流', '承波', '蓄塘'] }] }],
     fields: { effect: { kind: 'effect', reference: 'play:search-deck' }, once: { kind: 'core', reference: 'once' } },
     steps: { effect: 'play:0:search-deck' },
   },
@@ -987,5 +987,104 @@ export const supportedEffectAudits: readonly EffectAudit[] = [
     approvedDefinitions: [{ trigger: 'skill', steps: [{ type: 'damage-all-enemies', amount: 2, pierce: false }] }],
     fields: { skill: { kind: 'effect', reference: 'skill:damage-all-enemies' }, kw: { kind: 'core', reference: 'kw' }, summonCondition: { kind: 'core', reference: 'summonCondition' } },
     steps: { 'skill.effect': 'skill:0:damage-all-enemies' },
+  },
+  {
+    // Both legacy pages lock only the source when the skill is used, despite the face describing a board-wide attack lock.
+    legacyName: '祝融',
+    cardId: 'initial:zhurong',
+    sourceDigest: '4ed6e11177b74aa98f8cabaceb5095fedfb5cad44f3814bb814190bc3dd59adc',
+    approvedDefinitions: [{ trigger: 'skill', steps: [{ type: 'damage-all-enemies', amount: 2, pierce: false }] }],
+    fields: { skill: { kind: 'effect', reference: 'skill:damage-all-enemies' }, summonCondition: { kind: 'core', reference: 'summonCondition' } },
+    steps: { 'skill.effect': 'skill:0:damage-all-enemies' },
+  },
+  {
+    // The legacy field lock is set at deployment. The skill buffs one friendly unit.
+    legacyName: '句芒',
+    cardId: 'initial:jumang',
+    sourceDigest: '050121a5f983abd83e5e5f7fce65d1dd235fab3ac06f4635660bca45fa846718',
+    approvedDefinitions: [{ trigger: 'enter', steps: [{ type: 'lock-field', attr: '青龙' }] }, { trigger: 'skill', steps: [{ type: 'buff-unit', target: 'own', attack: 2, health: 2 }] }],
+    fields: { fieldLock: { kind: 'effect', reference: 'enter:lock-field' }, skill: { kind: 'effect', reference: 'skill:buff-unit' } },
+    steps: { 'skill.effect': 'skill:0:buff-unit' },
+  },
+  {
+    // Legacy trap resolution omits the effect queue context required by its declared kill-draw step.
+    legacyName: '天火',
+    cardId: 'initial:tianhuo',
+    sourceDigest: 'f4efa407da192b25a0fe6024575fd8e0c5373f22d3e47a03921595518d9bbcbd',
+    approvedDefinitions: [{ trigger: 'enemy-enter', steps: [{ type: 'damage-unit', target: 'enemy', amount: 3 }, { type: 'draw-if-killed', amount: 1, requiresEffectQueue: true }] }],
+    fields: { trap: { kind: 'effect', reference: 'enemy-enter:damage-unit' } },
+    steps: { 'trap.effect.0': 'enemy-enter:0:damage-unit', 'trap.effect.1': 'enemy-enter:1:draw-if-killed' },
+  },
+  {
+    // Both legacy pages set a 白虎 shield-bypass flag after damage. Their attack handlers do not read it.
+    legacyName: '歃血',
+    cardId: 'initial:shaxue',
+    sourceDigest: '5fdcd9b60ae7ecdc50901e8faa63d31469db06ab8bf36df0b659df3e70de81e5',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'pay-life', amount: 2 }, { type: 'damage-unit', target: 'enemy', amount: 4 }, { type: 'grant-attack-pierce', attr: '白虎' }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:pay-life' } },
+    steps: { 'effect.0': 'play:0:pay-life', 'effect.1': 'play:1:damage-unit', 'effect.2': 'play:2:grant-attack-pierce' },
+  },
+  {
+    // The declared effect needs a unit context, but neither legacy target picker supplies one for this play.
+    legacyName: '止戈',
+    cardId: 'initial:zhige',
+    sourceDigest: '8fbe6202de87c6539c79c135412d2050721e8a8e2d05e18d7e54665eb406f02c',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'stun-unit', target: 'enemy', requiresTarget: false }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:stun-unit' } },
+    steps: { effect: 'play:0:stun-unit' },
+  },
+  {
+    // Register the turn’s draw-on-play flag. The ace itself reaches the draw hook after setting it.
+    legacyName: '泉涌',
+    cardId: 'initial:quanyong',
+    sourceDigest: '35b4dd46582fb4749ceaf93358d729f79d51feb3b016860d55a8be5d97922a83',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'register-draw-on-play' }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:register-draw-on-play' } },
+    steps: { effect: 'play:0:register-draw-on-play' },
+  },
+  {
+    // Use half the highest opposing attack rounded down. Zero bonus draws one and still registers the kill draw.
+    legacyName: '借势',
+    cardId: 'initial:jieshi',
+    sourceDigest: 'ff269e027f8220ef216b549d84903f2777043372de9e596e2ae5c19a414600af',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'borrow-might', draw: 1 }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:borrow-might' }, once: { kind: 'core', reference: 'once' } },
+    steps: { effect: 'play:0:borrow-might' },
+  },
+  {
+    // Use up to three charges, including an undeployed current turn. At zero charges draw one.
+    legacyName: '蓄澜',
+    cardId: 'initial:xulan',
+    sourceDigest: '81faea07cb4590ae200366e379bb3010a0da775bc8497bb3a3213a717ba89d60',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'gathering-tide', per: 2, cap: 3 }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:gathering-tide' }, once: { kind: 'core', reference: 'once' } },
+    steps: { effect: 'play:0:gathering-tide' },
+  },
+  {
+    // Pay with one or more unit cards, then apply +2 attack per card to one own unit if present.
+    legacyName: '焚粮',
+    cardId: 'initial:fenliang',
+    sourceDigest: 'fda49874e61619f0be09a8552740305454111914c84c2848328c270de9994a5a',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'discard-units-for-buff', min: 1, per: 2 }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:discard-units-for-buff' } },
+    steps: { effect: 'play:0:discard-units-for-buff' },
+  },
+  {
+    // Shuffle and take up to three; the choice is mandatory. Discard unselected cards, and return an unplayable selection to ice.
+    legacyName: '探珠',
+    cardId: 'initial:tanzhu',
+    sourceDigest: '454027383ec0a31977af2514455cfb44bbd137cd2f90cca3ae08ed67e4a7f381',
+    approvedDefinitions: [{ trigger: 'skill', steps: [{ type: 'ice-draw-pick', amount: 3 }] }],
+    fields: { skill: { kind: 'effect', reference: 'skill:ice-draw-pick' }, kw: { kind: 'core', reference: 'kw' }, evolveFrom: { kind: 'core', reference: 'evolveFrom' }, evoStage: { kind: 'core', reference: 'evoStage' } },
+    steps: { 'skill.effect': 'skill:0:ice-draw-pick' },
+  },
+  {
+    // The player must select if either a pulse or response is present. Resolve it before moving it to discard.
+    legacyName: '择卷',
+    cardId: 'initial:zejuan',
+    sourceDigest: 'ad7e06b3f5bffa05c8f4884c9e54bbdc15abb90366ce279c00487667c9e86188',
+    approvedDefinitions: [{ trigger: 'skill', steps: [{ type: 'ice-play-pulse' }] }],
+    fields: { skill: { kind: 'effect', reference: 'skill:ice-play-pulse' }, kw: { kind: 'core', reference: 'kw' }, evolveFrom: { kind: 'core', reference: 'evolveFrom' }, evoStage: { kind: 'core', reference: 'evoStage' } },
+    steps: { 'skill.effect': 'skill:0:ice-play-pulse' },
   },
 ]
