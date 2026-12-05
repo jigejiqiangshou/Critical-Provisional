@@ -238,6 +238,7 @@ const setup = `
       battleMode: G.battleMode,
       pending,
       selecting: G.selecting,
+      ...(G.deckPanel?.mode === 'grave' ? { recoveryCandidates: G.deckPanel.cands.map(ref) } : {}),
       effect: G.fx ? { card: G.fx.card.name, index: G.fx.idx, steps: G.fx.steps } : null,
       seats,
       replay: {
@@ -262,6 +263,13 @@ const setup = `
         startTurn(G.ai, G.player)
         break
       case 'playCard': playCard(...args); break
+      case 'playAiCard':
+        _v6PlayOne(G.ai, G.player, G.ai.hand[args[0]])
+        break
+      case 'chooseRecovery':
+        G.deckPanel.picked = [args[0]]
+        confirmDeckPanel()
+        break
       case 'chooseUnit': handleSelect(null, ...args); break
       case 'startAttack': startAttack(...args); break
       case 'chooseCore':
