@@ -160,7 +160,7 @@ describe('partial T045 definitions: core settlement samples', () => {
       const kind = entry.trigger === 'skill' ? 'unit' : 'spell'
       const cards: Card[] = [
         { id: entry.cardId, name, kind, flagship: false,
-          data: { attack: 1, health: 1, skill: { id: 'skill' }, effects: [{ trigger: entry.trigger, steps: entry.steps }] } },
+          data: { attack: 1, health: 1, skill: { id: 'skill', lock: name === '祝融' }, effects: [{ trigger: entry.trigger, steps: entry.steps }] } },
         { id: victim.cardId, name: victim.legacyName, kind: 'unit', flagship: false,
           data: { health: 1, effects: [{ trigger: victim.trigger, steps: victim.steps }] } },
       ]
@@ -183,6 +183,10 @@ describe('partial T045 definitions: core settlement samples', () => {
       if (result.kind !== 'active') throw new Error('expected settled action')
       expect(result.state.seats.B.board.map(card => card.id)).toEqual(pierce ? [] : ['shielded'])
       if (!pierce) expect(result.state.seats.B.board[0].shield).toBe(0)
+      if (name === '祝融') {
+        expect(result.state.seats.A.board[0].skillLock).toBe(true)
+        expect(result.state.seats.A.selfAttackLock).toBe(false)
+      }
       const events = result.events.flatMap(event => event.type === 'rule-event' ? [event.name] : [])
       expect(events.indexOf('unit-destroyed')).toBeLessThan(events.indexOf('draw'))
       expect(events.indexOf('draw')).toBeLessThan(events.lastIndexOf('unit-destroyed'))
