@@ -175,6 +175,7 @@ const effectParameters: Readonly<Record<string, {
   'damage-highest-enemy': { required: amount },
   'grant-attack-pierce': { required: { attr } },
   'register-draw-on-play': { required: {} },
+  'draw-and-play-into-ice': { required: amount },
 }
 
 function verifyParameters(
@@ -242,7 +243,8 @@ const legacyStepTypes: Readonly<Record<string, readonly string[]>> = {
   bcDeckToIce: ['move-zone-cards'], bcIceToDeck: ['move-zone-cards', 'draw'], bcHandToDeck: ['move-zone-cards'],
   bcIcePulse: ['ice-play-pulse'], bcIceBuff: ['ice-buff-source'], bcIceCash: ['draw-per-ice'],
   bcBounceAll: ['bounce-enemy-board'], bcDeadToIce: ['stow-dead-unit'],
-  bcIceDrawPick: ['ice-draw-pick'], bonusCore: ['bonus-core-attack'],
+  bcIceDrawPick: ['ice-draw-pick'], bcShuChuan: ['move-zone-cards', 'draw-and-play-into-ice'],
+  bonusCore: ['bonus-core-attack'],
   buffUnit: ['buff-unit'], cancel: ['cancel-attack'], cancelSpell: ['cancel-spell'],
   condBuff: ['buff-if-discarded-attribute'], condDraw: ['draw-if-discarded-unit'],
   deathAtkBuff: ['register-death-attack-bonus'], deathDiscardDraw: ['hand-cost', 'draw'], destroyUnit: ['destroy-unit'],
@@ -271,6 +273,7 @@ function declarationAt(source: LegacySource, path: string): unknown {
 const legacyZoneMoves: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
   bcGraveToIce: { from: 'discard', to: 'ice', choose: true },
   bcDeckToGrave: { from: 'deck', to: 'discard' },
+  bcShuChuan: { from: 'deck', to: 'discard' },
   bcHandToIce: { from: 'hand', to: 'ice', choose: true, nonAce: true },
   bcDeckToIce: { from: 'deck', to: 'ice' },
   bcIceToDeck: { from: 'ice', to: 'deck', amount: 'all', shuffle: true },
@@ -318,7 +321,9 @@ function verifyStepOrigin(source: LegacySource, path: string, effect: OfficialEf
     return step.type === 'heal-core' && step.amount === legacy?.heal ||
       step.type === 'shield-core' && step.amount === legacy?.shield
   }
-  if (type === 'bcIceToDeck' && step.type === 'draw') return step.amount === legacy?.draw
+  if (type === 'bcIceToDeck' && step.type === 'draw' || step.type === 'draw-and-play-into-ice') {
+    return step.amount === legacy?.draw
+  }
   if (type === 'deathDiscardDraw') {
     if (step.type === 'hand-cost') return step.amount === legacy?.discard && step.canPass === legacy?.optional
     if (step.type === 'draw') return step.amount === legacy?.draw
