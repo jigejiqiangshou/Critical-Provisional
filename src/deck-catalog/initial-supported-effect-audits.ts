@@ -1002,7 +1002,7 @@ export const supportedEffectAudits: readonly EffectAudit[] = [
     legacyName: '句芒',
     cardId: 'initial:jumang',
     sourceDigest: '050121a5f983abd83e5e5f7fce65d1dd235fab3ac06f4635660bca45fa846718',
-    approvedDefinitions: [{ trigger: 'enter', steps: [{ type: 'lock-field', attr: '青龙' }] }, { trigger: 'skill', steps: [{ type: 'buff-unit', target: 'source', attack: 2, health: 2 }] }],
+    approvedDefinitions: [{ trigger: 'skill', steps: [{ type: 'buff-unit', target: 'source', attack: 2, health: 2 }] }, { trigger: 'enter', steps: [{ type: 'lock-field', attr: '青龙' }] }],
     fields: { fieldLock: { kind: 'effect', reference: 'enter:lock-field' }, skill: { kind: 'effect', reference: 'skill:buff-unit' } },
     steps: { 'skill.effect': 'skill:0:buff-unit' },
   },
