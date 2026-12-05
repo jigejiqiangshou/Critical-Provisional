@@ -898,4 +898,94 @@ export const supportedEffectAudits: readonly EffectAudit[] = [
     fields: { kw: { kind: 'core', reference: 'kw' }, sacrifice: { kind: 'core', reference: 'sacrifice' } },
     steps: {},
   },
+  {
+    // Its summon requires fifteen discarded cards. Both legacy pages adjust allied max health through entry and departure hooks.
+    legacyName: '北冥鲲',
+    cardId: 'initial:beimingkun',
+    sourceDigest: '4d9e17705457572da2295a3bec89a88fa781df7c9040aec0966e883217fb1ca9',
+    approvedDefinitions: [],
+    fields: { kw: { kind: 'core', reference: 'kw' }, passive: { kind: 'core', reference: 'passive' }, summonCondition: { kind: 'core', reference: 'summonCondition' } },
+    steps: {},
+  },
+  {
+    // The lower-HP condition gates deployment. The aura modifies search and look counts and caps death draws.
+    legacyName: '观水',
+    cardId: 'initial:guanshui',
+    sourceDigest: '1653cbbb5e51fe22c87d35c7bde63dbf46316da28bc094fb57f92cd2597a82bc',
+    approvedDefinitions: [],
+    fields: { kw: { kind: 'core', reference: 'kw' }, once: { kind: 'core', reference: 'once' }, summonCondition: { kind: 'core', reference: 'summonCondition' }, passive: { kind: 'core', reference: 'passive' } },
+    steps: {},
+  },
+  {
+    // The first matching source buffs all 白虎 allies after either target of a friendly attack.
+    legacyName: '破军',
+    cardId: 'initial:pojun',
+    sourceDigest: '636fdc43dd9be3a050ffcf7a87325c7ec4f8c26ef13fe703e6c187b6f73123ce',
+    approvedDefinitions: [],
+    fields: { kw: { kind: 'core', reference: 'kw' }, evolveFrom: { kind: 'core', reference: 'evolveFrom' }, evoStage: { kind: 'core', reference: 'evoStage' }, atkGrowth: { kind: 'core', reference: 'atkGrowth' } },
+    steps: {},
+  },
+  {
+    // A core at 25 HP qualifies; 锋锐 applies after successful attacks.
+    legacyName: '贪狼',
+    cardId: 'initial:tanlang',
+    sourceDigest: 'c886faa2d8f20324b67e93e4bbab970b0f9d030e01af25f8b193f27ddd49455d',
+    approvedDefinitions: [],
+    fields: { kw: { kind: 'core', reference: 'kw' }, summonCondition: { kind: 'core', reference: 'summonCondition' } },
+    steps: {},
+  },
+  {
+    // 突袭 enables attacks on deployment. 锋锐 supplies penetration and a post-attack bonus.
+    legacyName: '锐虎',
+    cardId: 'initial:ruihu',
+    sourceDigest: '06d49def8d1170bbd330e1f17a7cd1225319293c0227dd518d8597955151f958',
+    approvedDefinitions: [],
+    fields: { kw: { kind: 'core', reference: 'kw' } },
+    steps: {},
+  },
+  {
+    // The aura adds one attack per other friendly unit.
+    legacyName: '螭龙',
+    cardId: 'initial:chilong',
+    sourceDigest: 'c3312e0f52489d2a7b72685efedc5119c1a9b3d6006a17978107d9691fd33692',
+    approvedDefinitions: [],
+    fields: { kw: { kind: 'core', reference: 'kw' }, passive: { kind: 'core', reference: 'passive' } },
+    steps: {},
+  },
+  {
+    // 共鸣 counts each other friendly unit for one attack.
+    legacyName: '应龙',
+    cardId: 'initial:yinglong',
+    sourceDigest: '57ab0c7bd87c6f2670cd3562245a736352ae1da9c12025428a2720f0b6713592',
+    approvedDefinitions: [],
+    fields: { kw: { kind: 'core', reference: 'kw' }, evolveFrom: { kind: 'core', reference: 'evolveFrom' }, evoStage: { kind: 'core', reference: 'evoStage' }, passive: { kind: 'core', reference: 'passive' } },
+    steps: {},
+  },
+  {
+    // The inherited +1/+1 aura is applied through the old board entry and departure hooks.
+    legacyName: '木灵',
+    cardId: 'initial:muling',
+    sourceDigest: '21f5cbc417032a5bee45a329c826206fb6ab0f864c93b4071e50411134f6c708',
+    approvedDefinitions: [],
+    fields: { kw: { kind: 'core', reference: 'kw' }, evolveFrom: { kind: 'core', reference: 'evolveFrom' }, evoStage: { kind: 'core', reference: 'evoStage' }, passive: { kind: 'core', reference: 'passive' } },
+    steps: {},
+  },
+  {
+    // The inherited +2/+2 aura is applied through the old board entry and departure hooks.
+    legacyName: '建木',
+    cardId: 'initial:jianmu',
+    sourceDigest: 'd4bca49d280f1e2606186ca2ee814ecf96a8994dd0e88d208b746124ba56feeb',
+    approvedDefinitions: [],
+    fields: { kw: { kind: 'core', reference: 'kw' }, evolveFrom: { kind: 'core', reference: 'evolveFrom' }, evoStage: { kind: 'core', reference: 'evoStage' }, passive: { kind: 'core', reference: 'passive' } },
+    steps: {},
+  },
+  {
+    // The summon requires a friendly 天狼. Its once-per-turn skill damages all opposing units.
+    legacyName: '蓐收',
+    cardId: 'initial:rushou',
+    sourceDigest: 'cb33e6150f9f24c58162b87033b52e2f05efd92b4c9b4be066f27789f6d5ec6c',
+    approvedDefinitions: [{ trigger: 'skill', steps: [{ type: 'damage-all-enemies', amount: 2, pierce: false }] }],
+    fields: { skill: { kind: 'effect', reference: 'skill:damage-all-enemies' }, kw: { kind: 'core', reference: 'kw' }, summonCondition: { kind: 'core', reference: 'summonCondition' } },
+    steps: { 'skill.effect': 'skill:0:damage-all-enemies' },
+  },
 ]
