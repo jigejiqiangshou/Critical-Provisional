@@ -3,13 +3,13 @@ import type { CardPoolSnapshot, SeatId } from './rules'
 
 export const OFFICIAL_RULES_VERSION = '1'
 
-export type OfficialTrigger = 'play' | 'enter' | 'death' | 'skill' | 'own-unit-died' | ResponseTrigger
+export type OfficialTrigger = 'play' | 'enter' | 'death' | 'skill' | 'own-unit-died' | 'after-attack' | ResponseTrigger
 
 type EffectZone = 'deck' | 'hand' | 'discard' | 'ice'
 
 type ZoneMove = { readonly from: EffectZone; readonly to: EffectZone; readonly shuffle?: boolean }
 
-type ResponseTrigger = 'attack-core' | 'attack-unit' | 'enemy-enter' | 'enemy-spell' | 'enemy-targeted-spell' | 'enemy-attacking'
+type ResponseTrigger = 'attack-core' | 'attack-unit' | 'enemy-enter' | 'enemy-spell' | 'enemy-targeted-spell' | 'enemy-attacking' | 'core-damaged' | 'own-attack-settled'
 export type OfficialEffect =
   | (ZoneMove & { readonly type: 'move-zone-cards'; readonly amount: number | 'all'; readonly choose?: boolean;
       readonly nonAce?: boolean; readonly requiredForFollowingSteps?: boolean })
@@ -17,6 +17,9 @@ export type OfficialEffect =
   | { readonly type: 'ice-buff-source'; readonly per: number; readonly attack: number; readonly health: number }
   | { readonly type: 'draw-per-ice'; readonly per: number; readonly cap: number }
   | { readonly type: 'bounce-enemy-board' }
+  | { readonly type: 'reflect-core-damage'; readonly amount: number }
+  | { readonly type: 'prevent-core-damage'; readonly amount: number }
+  | { readonly type: 'damage-core-per-discarded-unit' }
   | { readonly type: 'stow-dead-unit'; readonly draw: number }
   | { readonly type: 'damage-unit'; readonly amount: number; readonly target: 'any' | 'own' | 'enemy'; readonly pierce?: boolean; readonly requiresShield?: boolean }
   | { readonly type: 'draw-if-killed'; readonly amount: number }
@@ -112,16 +115,17 @@ export interface OfficialSeatState {
 
 type RuleTask =
   | { readonly type: 'effect'; readonly seat: SeatId; readonly sourceId: string;
-      readonly targetId: string | null; readonly effect: OfficialEffect; readonly timing?: 'immediate' | 'after-action' }
+      readonly targetId: string | null; readonly effect: OfficialEffect; readonly originSeat?: SeatId; readonly timing?: 'immediate' | 'after-action' }
   | { readonly type: 'death-bonuses'; readonly seat: SeatId }
   | { readonly type: 'discard-played-ice'; readonly seat: SeatId; readonly card: OfficialCardInstance }
   | { readonly type: 'resume-choice'; readonly seat: SeatId; readonly choice: ChoiceFrame }
   | { readonly type: 'spell'; readonly seat: SeatId; readonly card: OfficialCardInstance; readonly targetId: string | null }
-  | { readonly type: 'response'; readonly seat: SeatId; readonly trigger: ResponseTrigger; readonly targetId?: string }
+  | { readonly type: 'response'; readonly seat: SeatId; readonly trigger: ResponseTrigger; readonly targetId?: string; readonly originSeat?: SeatId }
+  | { readonly type: 'after-attack'; readonly seat: SeatId; readonly attackerId: string }
   | { readonly type: 'attack'; readonly seat: SeatId; readonly attackerId: string; readonly targetId: string }
 
 type ChoiceFrame =
-  | { readonly kind: 'response'; readonly seat: SeatId; readonly trigger: ResponseTrigger; readonly targetId?: string;
+  | { readonly kind: 'response'; readonly seat: SeatId; readonly trigger: ResponseTrigger; readonly targetId?: string; readonly originSeat?: SeatId;
       readonly cards: readonly OfficialCardInstance[] }
   | (ZoneMove & { readonly kind: 'zone-move'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[]; readonly amount: number })
   | { readonly kind: 'ice-pulse'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[] }

@@ -547,6 +547,26 @@ export const initialEffectDefinitions: readonly InitialEffectDefinition[] = [
     source: 'quote/临界·模块化·2D版.html:702 effect',
     trigger: 'play', steps: [{ type: 'move-zone-cards', from: 'hand', to: 'deck', amount: 1, choose: true, nonAce: true, shuffle: true, requiredForFollowingSteps: true }, { type: 'search-deck', canPass: true, amount: 1, names: ['输川', '引流', '承波', '蓄塘'] }],
   },
+  {
+    cardId: 'initial:niepanyujin', legacyName: '涅槃余烬',
+    source: 'quote/临界·模块化·2D版.html:576 trap.effect',
+    trigger: 'core-damaged', steps: [{ type: 'reflect-core-damage', amount: 3 }],
+  },
+  {
+    cardId: 'initial:huaxian', legacyName: '化险',
+    source: 'quote/临界·模块化·2D版.html:662 trap.effect',
+    trigger: 'core-damaged', steps: [{ type: 'prevent-core-damage', amount: 5 }],
+  },
+  {
+    cardId: 'initial:yanji', legacyName: '焰迹',
+    source: 'quote/临界·模块化·2D版.html:578 trap.effect',
+    trigger: 'own-attack-settled', steps: [{ type: 'damage-core-per-discarded-unit' }],
+  },
+  {
+    cardId: 'initial:tengshe', legacyName: '螣蛇',
+    source: 'quote/临界·模块化·2D版.html:584 overheat',
+    trigger: 'after-attack', steps: [{ type: 'damage-unit', target: 'own', amount: 3 }],
+  },
 ]
 
 const effectAudits: readonly EffectAudit[] = [

@@ -29,9 +29,10 @@ export type OfficialCore = MatchCore<OfficialMatchState, PlayerAction, EffectCon
 type OfficialResolution = RuleResolution<OfficialMatchState, EffectContinuation, OfficialRuleEvent>
 
 const capabilities = Object.freeze({
-  triggers: Object.freeze(['play', 'enter', 'death', 'skill', 'attack-core', 'attack-unit', 'enemy-enter', 'enemy-spell', 'enemy-targeted-spell', 'enemy-attacking', 'own-unit-died'] as const satisfies readonly OfficialTrigger[]),
+  triggers: Object.freeze(['play', 'enter', 'death', 'skill', 'attack-core', 'attack-unit', 'enemy-enter', 'enemy-spell', 'enemy-targeted-spell', 'enemy-attacking', 'own-unit-died', 'after-attack', 'core-damaged', 'own-attack-settled'] as const satisfies readonly OfficialTrigger[]),
   effects: Object.freeze([
     'move-zone-cards', 'ice-play-pulse', 'ice-buff-source', 'draw-per-ice', 'bounce-enemy-board', 'stow-dead-unit',
+    'reflect-core-damage', 'prevent-core-damage', 'damage-core-per-discarded-unit',
     'damage-unit', 'draw', 'register-death-attack-bonus', 'ice-draw-pick', 'cancel-attack', 'cancel-spell',
     'draw-if-killed', 'draw-by-deck-total', 'draw-if-discarded-unit', 'buff-if-discarded-attribute', 'pierce-unit', 'dispel-unit',
     'heal-core', 'shield-core', 'destroy-unit', 'stun-unit', 'immunize-unit', 'bonus-core-attack', 'damage-all-enemies', 'pre-strike', 'shield-unit', 'shield-all-own', 'buff-unit', 'lock-field', 'lock-own-attacks', 'lock-next-ap', 'discard-hand', 'discard-all-hand', 'look-pick', 'search-deck', 'hand-cost', 'pay-life', 'recover-discard',
@@ -180,10 +181,11 @@ function effectsFor(snapshot: CardPoolSnapshot, card: OfficialCardInstance, trig
 
 function effectTasks(
   snapshot: CardPoolSnapshot, seat: SeatId, card: OfficialCardInstance, trigger: OfficialTrigger, targetId: string | null,
+  originSeat?: SeatId,
 ): RuleTask[] {
   const registrations = officialCardData(officialCard(snapshot, card.cardId)).effects ?? []
   return registrations.filter(item => item.trigger === trigger).flatMap(item => item.steps.map(effect => ({
-    type: 'effect' as const, seat, sourceId: card.id, targetId, effect, timing: item.timing ?? 'immediate',
+    type: 'effect' as const, seat, sourceId: card.id, targetId, effect, ...(originSeat === undefined ? {} : { originSeat }), timing: item.timing ?? 'immediate',
   })))
 }
 
@@ -232,14 +234,20 @@ function damageUnit(
   if (unit.hp <= 0) destroyUnit(state, snapshot, targetId, events)
 }
 
-function damageCore(state: OfficialMatchState, seat: SeatId, amount: number, events: VisibleRuleEvent[], pierce = false): void {
+function damageCore(state: OfficialMatchState, seat: SeatId, amount: number, events: VisibleRuleEvent[], originSeat?: SeatId): void {
   const player = state.seats[seat]
   const buffered = Math.min(player.temporaryHealth, amount)
-  const shielded = pierce ? 0 : Math.min(player.coreShield, amount - buffered)
+  const shielded = Math.min(player.coreShield, amount - buffered)
   player.temporaryHealth -= buffered
   player.coreShield -= shielded
   player.hp -= amount - buffered - shielded
   events.push(visible('core-damaged', { seat, amount: amount - buffered - shielded, hp: player.hp }))
+  frame(state).queue.unshift({ type: 'response', seat, trigger: 'core-damaged',
+    ...(originSeat === undefined ? {} : { originSeat }) })
+}
+
+function discardedUnitCount(snapshot: CardPoolSnapshot, player: OfficialSeatState): number {
+  return player.discard.filter(card => officialCard(snapshot, card.cardId).kind === 'unit').length
 }
 
 function finishAttack(
@@ -256,6 +264,7 @@ function finishAttack(
   const cancelled = frame(state).cancelAttack
   events.push(visible('attack', { seat, attackerId, targetId, cancelled }))
   if (cancelled) return
+  frame(state).queue.unshift({ type: 'after-attack', seat, attackerId })
   const power = officialCardData(officialCard(snapshot, attacker.cardId)).attack ?? 0
   const bonus = targetId === coreTargetId(opposingSeat(state, seat))
     ? effectsFor(snapshot, attacker, 'attack-core').reduce((total, effect) =>
@@ -264,7 +273,7 @@ function finishAttack(
   const amount = Math.max(0, power + attacker.attackBonus + bonus)
   const opponent = opposingSeat(state, seat)
   if (targetId === coreTargetId(opponent)) {
-    damageCore(state, opponent, amount, events)
+    damageCore(state, opponent, amount, events, seat)
   } else {
     for (const effect of effectsFor(snapshot, attacker, 'attack-unit')) {
       if (effect.type === 'pre-strike') damageUnit(state, snapshot, targetId, effect.amount, true, events)
@@ -285,8 +294,18 @@ function moveZoneCards(
     if (index === -1) throw new TypeError('Confirmed moved card no longer occupies its source zone')
     return source.splice(index, 1)[0]
   })
-  player[move.to].push(...cards)
-  if (move.shuffle) shuffle(player[move.to], random)
+  if (move.to === 'deck') {
+    // The Baichuan rules shuffle the legacy storage order, whose draw end is the tail.
+    player.deck.unshift(...cards.slice().reverse())
+    if (move.shuffle) {
+      player.deck.reverse()
+      shuffle(player.deck, random)
+      player.deck.reverse()
+    }
+  } else {
+    player[move.to].push(...cards)
+    if (move.shuffle) shuffle(player[move.to], random)
+  }
   if (cards.length) {
     const hasPublicZone = move.from === 'discard' || move.from === 'ice' || move.to === 'discard' || move.to === 'ice'
     events.push(visible('cards-moved', { seat, from: move.from, to: move.to,
@@ -301,6 +320,17 @@ function executeEffect(
   const { seat, sourceId, targetId, effect } = task
   const player = state.seats[seat]
   switch (effect.type) {
+    case 'reflect-core-damage':
+      if (task.originSeat !== undefined) damageCore(state, task.originSeat, effect.amount, events)
+      break
+    case 'prevent-core-damage':
+      // The legacy callback is absent after damage and mitigation have settled.
+      break
+    case 'damage-core-per-discarded-unit': {
+      const amount = discardedUnitCount(snapshot, player)
+      if (amount) damageCore(state, opposingSeat(state, seat), amount, events, seat)
+      break
+    }
     case 'move-zone-cards': {
       const eligible = player[effect.from].filter(card => !effect.nonAce || officialCard(snapshot, card.cardId).kind !== 'ace')
       const amount = effect.amount === 'all' ? eligible.length : effect.amount
@@ -581,9 +611,19 @@ function performTask(context: RuleContext<OfficialMatchState>) {
     case 'response': {
       if ((task.trigger === 'enemy-targeted-spell' && frame(state).cancelSpell) ||
           (task.trigger === 'enemy-attacking' && frame(state).cancelAttack)) break
-      const cards = player.facedown.filter(card => effectsFor(snapshot, card, task.trigger).length > 0)
+      const matching = player.facedown.filter(card => effectsFor(snapshot, card, task.trigger).length > 0)
+      const cards = task.trigger === 'own-attack-settled'
+        ? (discardedUnitCount(snapshot, player) > 0 ? matching.slice(0, 1) : [])
+        : matching
       if (cards.length) frame(state).choice = { kind: 'response', seat: task.seat, trigger: task.trigger,
-        ...(task.targetId === undefined ? {} : { targetId: task.targetId }), cards }
+        ...(task.targetId === undefined ? {} : { targetId: task.targetId }),
+        ...(task.originSeat === undefined ? {} : { originSeat: task.originSeat }), cards }
+      break
+    }
+    case 'after-attack': {
+      const attacker = player.board.find(unit => unit.id === task.attackerId)
+      const tasks = attacker ? effectTasks(snapshot, task.seat, attacker, 'after-attack', attacker.id) : []
+      frame(state).queue.unshift(...tasks, { type: 'response', seat: task.seat, trigger: 'own-attack-settled' })
       break
     }
     case 'resume-choice':
@@ -620,6 +660,39 @@ function boardFull(player: OfficialSeatState) {
   return player.board.length >= (player.iceEnabled ? 4 : 5)
 }
 
+function directPlayTasks(
+  snapshot: CardPoolSnapshot, seat: SeatId, card: OfficialCardInstance, trigger: 'enter' | 'play', targetId: string | null,
+): RuleTask[] {
+  function directSteps(steps: readonly OfficialEffect[]): OfficialEffect[] {
+    return steps.flatMap(effect => {
+      switch (effect.type) {
+        case 'hand-cost': return directSteps(effect.onSelect)
+        case 'damage-unit':
+        case 'draw':
+        case 'heal-core':
+        case 'shield-core':
+        case 'stun-unit':
+        case 'shield-unit':
+        case 'immunize-unit':
+        case 'buff-unit':
+        case 'pierce-unit':
+        case 'dispel-unit':
+        case 'shield-all-own':
+        case 'lock-next-ap':
+        case 'pay-life':
+        case 'destroy-unit':
+          return [effect]
+        case 'damage-all-enemies':
+          return effect.pierce ? [] : [effect]
+        default:
+          return []
+      }
+    })
+  }
+  return directSteps(effectsFor(snapshot, card, trigger)).map(effect => ({ type: 'effect', seat,
+    sourceId: card.id, targetId, effect }))
+}
+
 function applyChoice(context: RuleContext<OfficialMatchState>, chosenIds: readonly string[]) {
   const state = structuredClone(context.state)
   const { snapshot } = context
@@ -641,7 +714,7 @@ function applyChoice(context: RuleContext<OfficialMatchState>, chosenIds: readon
     if (index < 0) throw new TypeError('Confirmed pulse is no longer in ice')
     player.ice.splice(index, 1)
     events.push(visible('ice-played', { seat, card: { id: picked.id, cardId: picked.cardId } }))
-    frame(state).queue.unshift(...effectTasks(snapshot, seat, picked, 'play', null),
+    frame(state).queue.unshift(...directPlayTasks(snapshot, seat, picked, 'play', null),
       { type: 'discard-played-ice', seat, card: picked })
     return { state, events }
   }
@@ -707,7 +780,7 @@ function applyChoice(context: RuleContext<OfficialMatchState>, chosenIds: readon
     player.facedown.splice(index, 1)
     player.discard.push(picked)
     events.push(visible('response-revealed', { seat, card: { id: picked.id, cardId: picked.cardId } }))
-    frame(state).queue.unshift(...effectTasks(snapshot, seat, picked, choice.trigger, choice.targetId ?? null))
+    frame(state).queue.unshift(...effectTasks(snapshot, seat, picked, choice.trigger, choice.targetId ?? null, choice.originSeat))
     return { state, events }
   }
 
@@ -727,7 +800,7 @@ function applyChoice(context: RuleContext<OfficialMatchState>, chosenIds: readon
     const trigger = card.kind === 'unit' ? 'enter' : 'play'
     if (card.kind === 'unit') player.board.push(newUnit(snapshot, picked))
     events.push(visible('ice-played', { seat, card: { id: picked.id, cardId: picked.cardId } }))
-    frame(state).queue.unshift(...effectTasks(snapshot, seat, picked, trigger, null),
+    frame(state).queue.unshift(...directPlayTasks(snapshot, seat, picked, trigger, card.kind === 'unit' ? picked.id : null),
       ...(card.kind === 'unit' ? [] : [{ type: 'discard-played-ice' as const, seat, card: picked }]))
   }
   return { state, events }
