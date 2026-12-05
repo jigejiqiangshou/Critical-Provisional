@@ -148,4 +148,86 @@ export const supportedEffectAudits: readonly EffectAudit[] = [
     fields: { effect: { kind: 'effect', reference: 'play:hand-cost' } },
     steps: { 'effect.0': 'play:0:hand-cost', 'effect.1': 'play:0.0:draw', 'effect.2': 'play:0.1:draw-if-discarded-unit' },
   },
+  {
+    // Both legacy human handlers allow any owned unit. The face describes a 朱雀 target.
+    legacyName: '烈焰奔袭',
+    cardId: 'initial:lienyanbenxi',
+    sourceDigest: '78e39679c4e80b8f222c5e91325bddd7cbcffb989ead8cda6264f6b15b4bf678',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'buff-unit', target: 'own', attack: 1, health: 0, rush: true }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:buff-unit' } },
+    steps: { effect: 'play:0:buff-unit' },
+  },
+  {
+    // The legacy recovery panel includes all discard cards and permits passing.
+    legacyName: '兑换',
+    cardId: 'initial:duihuan',
+    sourceDigest: '9710ed91d6acf5292953970993b3ae86fcb06fd0b5ffefdc909a638fee1d858e',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'recover-discard', canPass: true, amount: 1 }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:recover-discard' } },
+    steps: { effect: 'play:0:recover-discard' },
+  },
+  {
+    // The optional response cancels the spell before its result steps.
+    legacyName: '招摇',
+    cardId: 'initial:zhaoyao',
+    sourceDigest: '964337a9507c0fbe16f8c29d5108bc1dc6d1bdf4383262b882d974cbc21245d8',
+    approvedDefinitions: [{ trigger: 'enemy-spell', steps: [{ type: 'cancel-spell' }] }],
+    fields: { trap: { kind: 'effect', reference: 'enemy-spell:cancel-spell' } },
+    steps: { 'trap.effect': 'enemy-spell:0:cancel-spell' },
+  },
+  {
+    // Both legacy human cast paths open this window even for caster-owned targets.
+    legacyName: '寒鉴',
+    cardId: 'initial:hanjian',
+    sourceDigest: '326f4b96fdf3e3fc4689dabb781586e90d7934315d0864e075f8b8b4ebc87076',
+    approvedDefinitions: [{ trigger: 'enemy-targeted-spell', steps: [{ type: 'cancel-spell' }] }],
+    fields: { trap: { kind: 'effect', reference: 'enemy-targeted-spell:cancel-spell' } },
+    steps: { 'trap.effect': 'enemy-targeted-spell:0:cancel-spell' },
+  },
+  {
+    // The legacy attacking window occurs on a unit target. Its stun leaves the current hit intact.
+    legacyName: '冰封',
+    cardId: 'initial:bingfeng',
+    sourceDigest: '145ce29c36769b39230b207d4f4cb58b2f071c4bf999b881d0a35c9b3b0642f2',
+    approvedDefinitions: [{ trigger: 'enemy-attacking', steps: [{ type: 'stun-unit', target: 'enemy' }] }],
+    fields: { trap: { kind: 'effect', reference: 'enemy-attacking:stun-unit' } },
+    steps: { 'trap.effect': 'enemy-attacking:0:stun-unit' },
+  },
+  {
+    legacyName: '虎啸',
+    cardId: 'initial:huxiao',
+    sourceDigest: '918022e6f15afc65756a849e08eac743556a41cfd8ca4416222802bb8a0403f4',
+    approvedDefinitions: [{ trigger: 'enemy-enter', steps: [{ type: 'damage-unit', target: 'enemy', amount: 3 }] }],
+    fields: { trap: { kind: 'effect', reference: 'enemy-enter:damage-unit' } },
+    steps: { 'trap.effect': 'enemy-enter:0:damage-unit' },
+  },
+  {
+    legacyName: '藤缚',
+    cardId: 'initial:tengfu',
+    sourceDigest: '9034e58564a9f374f4c8def783f119a67fd8916758435da46608bd2672b358be',
+    approvedDefinitions: [{ trigger: 'enemy-enter', steps: [{ type: 'damage-unit', target: 'enemy', amount: 5 }] }],
+    fields: { trap: { kind: 'effect', reference: 'enemy-enter:damage-unit' } },
+    steps: { 'trap.effect': 'enemy-enter:0:damage-unit' },
+  },
+  {
+    legacyName: '暗哨',
+    cardId: 'initial:anshao',
+    sourceDigest: '00623850cbe9de8ab9594d45b4e4a64eda8464421434e1197a9f34296b04897a',
+    approvedDefinitions: [{ trigger: 'enemy-enter', steps: [{ type: 'draw', amount: 1 }] }],
+    fields: { trap: { kind: 'effect', reference: 'enemy-enter:draw' } },
+    steps: { 'trap.effect': 'enemy-enter:0:draw' },
+  },
+  {
+    // A hand discard is optional and settles after the current action.
+    legacyName: '朱雀羽',
+    cardId: 'initial:zhuqueyu',
+    sourceDigest: '5db61331cedc39f71d94abf46e6c4d225703261ce5ae514a7202b88edb5e2613',
+    approvedDefinitions: [{
+      trigger: 'death',
+      timing: 'after-action',
+      steps: [{ type: 'hand-cost', amount: 1, canPass: true, onSelect: [{ type: 'draw', amount: 2 }] }],
+    }],
+    fields: { deathrattle: { kind: 'effect', reference: 'death:hand-cost' } },
+    steps: { deathrattle: ['death:0:hand-cost', 'death:0.0:draw'] },
+  },
 ]
