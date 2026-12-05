@@ -14,7 +14,24 @@
         "path": "deathrattle",
         "type": "draw"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "毕方",
+      "attr": "朱雀",
+      "type": "unit",
+      "atk": 2,
+      "hp": 1,
+      "kw": [
+        "突袭",
+        "遗蜕"
+      ],
+      "deathrattle": {
+        "type": "draw",
+        "n": 1
+      },
+      "text": "独足神鸟，一羽燎原。突袭。遗蜕：抽 1 张牌。"
+    },
+    "sourceDigest": "7382cfd2d8e62fd7ec78edc39b5200a1399cc0745873390058e2128a555ee527"
   },
   {
     "name": "火鸦",
@@ -30,7 +47,25 @@
         "path": "skill.effect",
         "type": "deathAtkBuff"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "火鸦",
+      "attr": "朱雀",
+      "type": "unit",
+      "atk": 3,
+      "hp": 2,
+      "skill": {
+        "name": "余火",
+        "oncePerTurn": true,
+        "effect": {
+          "type": "deathAtkBuff",
+          "n": 1
+        },
+        "lock": true
+      },
+      "text": "流火成群，遮天蔽日。技能「余火」：本回合，你的单位每被消灭 1 个，此单位就攻击力 +1。如果你发动此技能，此单位本回合就不能攻击。每回合，你只能发动此技能 1 次。"
+    },
+    "sourceDigest": "6cb732cdb58ef42f315e37b1a2434cf2e4a5697a9637c9f5aa943b99b31d7032"
   },
   {
     "name": "金乌",
@@ -46,7 +81,20 @@
         "path": "passive",
         "type": "bonusCore"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "金乌",
+      "attr": "朱雀",
+      "type": "unit",
+      "atk": 3,
+      "hp": 2,
+      "passive": {
+        "type": "bonusCore",
+        "n": 2
+      },
+      "text": "日中之灵，其羽如金。如果此单位攻击对方核心，则额外造成 2 点伤害。"
+    },
+    "sourceDigest": "07dcb48f5e31b9ea170496163e4c6ce5914245b8ddc606ddafbdfd02a932bf05"
   },
   {
     "name": "焰羽",
@@ -62,7 +110,27 @@
         "path": "enter.0",
         "type": "look"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "焰羽",
+      "attr": "朱雀",
+      "type": "unit",
+      "atk": 1,
+      "hp": 2,
+      "enter": [
+        {
+          "type": "look",
+          "top": 5,
+          "pick": 1,
+          "filter": {
+            "kind": "unit"
+          },
+          "rest": "shuffle"
+        }
+      ],
+      "text": "振羽引途。进场：看牌库顶 5 选 1 张单位加入手牌，其余洗回牌库。"
+    },
+    "sourceDigest": "5f460227e3989b4c9a042983dd08f8055837bce463ccd18d8ed0c1e04595a156"
   },
   {
     "name": "炎纹",
@@ -82,7 +150,24 @@
         "path": "effect.1",
         "type": "draw"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "炎纹",
+      "attr": "朱雀",
+      "type": "spell",
+      "effect": [
+        {
+          "type": "unit",
+          "n": 3
+        },
+        {
+          "type": "draw",
+          "n": 1
+        }
+      ],
+      "text": "火纹灼骨。对目标单位造成 3 点伤害，然后抽 1 张。"
+    },
+    "sourceDigest": "159f3dfd28252956c134ead80163228588b1cefaac33dbc0be20e219e2e460c7"
   },
   {
     "name": "烽火令",
@@ -102,7 +187,29 @@
         "path": "effect.1",
         "type": "search"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "烽火令",
+      "attr": "朱雀",
+      "type": "spell",
+      "effect": [
+        {
+          "type": "discard",
+          "n": 1
+        },
+        {
+          "type": "search",
+          "filter": {
+            "kind": "unit",
+            "attr": "朱雀",
+            "n": 1,
+            "to": "hand"
+          }
+        }
+      ],
+      "text": "弃 1 张手牌：从牌库检索 1 张朱雀单位，加入手牌。"
+    },
+    "sourceDigest": "d2283ced99e798df37a4be553ccda9a7c29f4919768ac642233b99206aacae48"
   },
   {
     "name": "离火",
@@ -118,7 +225,18 @@
         "path": "effect",
         "type": "unit"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "离火",
+      "attr": "朱雀",
+      "type": "spell",
+      "effect": {
+        "type": "unit",
+        "n": 5
+      },
+      "text": "离火灼骨。对目标单位造成 5 点伤害。"
+    },
+    "sourceDigest": "73b15b3965dfb160e9a4762039bf768c853b650e7825d61dccdb6708aa9fb4bf"
   },
   {
     "name": "烈焰奔袭",
@@ -134,7 +252,18 @@
         "path": "effect",
         "type": "rushAtk"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "烈焰奔袭",
+      "attr": "朱雀",
+      "type": "spell",
+      "effect": {
+        "type": "rushAtk",
+        "n": 1
+      },
+      "text": "目标朱雀单位本回合获得「突袭」，攻击力 +1。"
+    },
+    "sourceDigest": "78e39679c4e80b8f222c5e91325bddd7cbcffb989ead8cda6264f6b15b4bf678"
   },
   {
     "name": "燎原",
@@ -151,7 +280,19 @@
         "path": "effect",
         "type": "aoe"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "燎原",
+      "attr": "朱雀",
+      "type": "spell",
+      "effect": {
+        "type": "aoe",
+        "n": 3
+      },
+      "fieldLock": "朱雀",
+      "text": "对对方所有单位造成 3 点伤害。如果你发动此效果，本回合你就不能发动其他朱雀卡的效果。"
+    },
+    "sourceDigest": "3a43cae217ebcca39a3e89178fd69c151586c6e20fc3179c0199eafe9505ac9c"
   },
   {
     "name": "三足金乌",
@@ -170,7 +311,26 @@
         "path": "passive",
         "type": "bonusCore"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "三足金乌",
+      "attr": "朱雀",
+      "type": "unit",
+      "atk": 5,
+      "hp": 4,
+      "kw": [
+        "突袭",
+        "进化"
+      ],
+      "evolveFrom": "火鸦",
+      "evoStage": 1,
+      "passive": {
+        "type": "bonusCore",
+        "n": 2
+      },
+      "text": "进化自火鸦。日中之精，其羽如金。突袭。如果此单位攻击对方核心，则额外造成 2 点伤害。"
+    },
+    "sourceDigest": "a88e22d6ed827171b0209d452804f09abfdf6e57a635c5b3332bdf5ae55da898"
   },
   {
     "name": "朱厌",
@@ -186,7 +346,20 @@
         "path": "passive",
         "type": "preStrike"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "朱厌",
+      "attr": "朱雀",
+      "type": "unit",
+      "atk": 5,
+      "hp": 4,
+      "passive": {
+        "type": "preStrike",
+        "n": 1
+      },
+      "text": "赤身瑞兽，见则兵起。如果此单位攻击，则先对目标造成 1 点穿透伤害。"
+    },
+    "sourceDigest": "ac2bae2af91a2a4fc0e089ab3179961d91b13cb37533f85b4c8d098b31609a4b"
   },
   {
     "name": "朱雀·陵光",
@@ -214,7 +387,52 @@
         "path": "divine.mech",
         "type": "divineAtkAp"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "朱雀·陵光",
+      "attr": "朱雀",
+      "type": "unit",
+      "atk": 8,
+      "hp": 9,
+      "kw": [
+        "进化"
+      ],
+      "evolveFrom": "毕方",
+      "skill": {
+        "name": "焚天",
+        "oncePerTurn": true,
+        "effect": {
+          "type": "unit",
+          "n": 5
+        },
+        "lock": true
+      },
+      "enter": [
+        {
+          "type": "search",
+          "filter": {
+            "kind": "pulse",
+            "attr": "朱雀",
+            "n": 1,
+            "to": "hand"
+          }
+        }
+      ],
+      "divine": {
+        "name": "涅槃",
+        "need": 3,
+        "needAttr": "朱雀",
+        "dur": 2,
+        "mech": {
+          "type": "divineAtkAp",
+          "n": 1
+        },
+        "effect": "你的朱雀单位攻击力 +1，且你的每一个回合额外 +1 AP",
+        "divineType": "zhuque"
+      },
+      "text": "进化自毕方。南明离火，光耀九霄。技能「焚天」：对目标单位造成 5 点伤害。如果你发动此技能，此单位本回合就不能攻击。登场：检索 1 张朱雀脉冲加入手牌。神威「涅槃」：如果你的场上有至少 3 个朱雀单位，就可以发动：持续 2 轮：你的朱雀单位攻击力 +1，且你的每一个回合额外 +1 AP。（旗舰）每回合，你只能发动此技能 1 次。"
+    },
+    "sourceDigest": "a6fd13407fd3e338872fa3781322358566472247446574ec93f0c9f1cfd301f6"
   },
   {
     "name": "祝融",
@@ -235,7 +453,30 @@
         "path": "summonCondition",
         "type": "ownUnits"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "祝融",
+      "attr": "朱雀",
+      "type": "unit",
+      "atk": 8,
+      "hp": 8,
+      "skill": {
+        "name": "烈焰",
+        "oncePerTurn": true,
+        "effect": {
+          "type": "aoe",
+          "n": 2
+        },
+        "lock": true
+      },
+      "summonCondition": {
+        "type": "ownUnits",
+        "attr": "朱雀",
+        "n": 4
+      },
+      "text": "火神降世。技能「烈焰」：对对方所有单位造成 2 点伤害。如果你发动此技能，本回合你的单位就不能攻击。你的场上必须至少有 4 个朱雀单位，才能召唤此单位。每回合，你只能发动此技能 1 次。"
+    },
+    "sourceDigest": "4ed6e11177b74aa98f8cabaceb5095fedfb5cad44f3814bb814190bc3dd59adc"
   },
   {
     "name": "三昧真火",
@@ -252,7 +493,18 @@
         "path": "effect",
         "type": "destroyUnit"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "三昧真火",
+      "attr": "朱雀",
+      "type": "spell",
+      "effect": {
+        "type": "destroyUnit"
+      },
+      "fieldLock": "朱雀",
+      "text": "消灭目标单位。如果你发动此效果，本回合你就不能发动其他朱雀卡的效果。"
+    },
+    "sourceDigest": "e169a48a3c8e1dd5aa081e79a640d9423abee46b9b2efc402f985b93ac1652c0"
   },
   {
     "name": "烬鸢",
@@ -271,7 +523,29 @@
         "path": "onEvent.effect",
         "type": "unit"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "烬鸢",
+      "attr": "朱雀",
+      "type": "unit",
+      "atk": 4,
+      "hp": 5,
+      "kw": [
+        "进化"
+      ],
+      "evolveFrom": "火鸦",
+      "evoStage": 1,
+      "onEvent": {
+        "trigger": "unitDeath",
+        "side": "own",
+        "effect": {
+          "type": "unit",
+          "n": 2
+        }
+      },
+      "text": "进化自火鸦。火羽纷飞，余烬燎原。如果你的单位被消灭，则对对方单位造成 2 点伤害。"
+    },
+    "sourceDigest": "561a45eb21fbc9c8fe873cf08ac1adbb593a3cc87e7030942731b455ade97a03"
   },
   {
     "name": "炽羽",
@@ -295,7 +569,29 @@
         "path": "effect.2",
         "type": "condBuff"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "炽羽",
+      "attr": "朱雀",
+      "type": "spell",
+      "effect": [
+        {
+          "type": "discard",
+          "n": 1
+        },
+        {
+          "type": "draw",
+          "n": 2
+        },
+        {
+          "type": "condBuff",
+          "condAttr": "朱雀",
+          "buffAtk": 1
+        }
+      ],
+      "text": "弃 1 张手牌：抽 2 张牌。如果弃掉的是朱雀牌，本回合你的朱雀单位就攻击力 +1。"
+    },
+    "sourceDigest": "e5ce162bb92db061c4e03fe23ab174c5168c4f1da71cfee6a8b767c70d0145b2"
   },
   {
     "name": "征召",
@@ -312,7 +608,24 @@
         "path": "effect",
         "type": "search"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "征召",
+      "attr": "朱雀",
+      "type": "spell",
+      "effect": {
+        "type": "search",
+        "filter": {
+          "kind": "unit",
+          "attr": "朱雀",
+          "n": 1,
+          "to": "hand"
+        }
+      },
+      "once": "sameName",
+      "text": "从牌库检索 1 张朱雀单位加入手牌。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "783d4f605ef1988901265b5136b61bb81fccaac5850ab96d73c61f0df7ab69fc"
   },
   {
     "name": "天火",
@@ -332,7 +645,27 @@
         "path": "trap.effect.1",
         "type": "drawIfKill"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "天火",
+      "attr": "朱雀",
+      "type": "trap",
+      "trap": {
+        "trigger": "enter",
+        "effect": [
+          {
+            "type": "unit",
+            "n": 3
+          },
+          {
+            "type": "drawIfKill",
+            "n": 1
+          }
+        ]
+      },
+      "text": "打出后盖放。如果对方单位入场，你可以翻开并对其造成 3 点伤害；如果其熔毁，就抽 1 张牌。"
+    },
+    "sourceDigest": "f4efa407da192b25a0fe6024575fd8e0c5373f22d3e47a03921595518d9bbcbd"
   },
   {
     "name": "涅槃余烬",
@@ -348,7 +681,21 @@
         "path": "trap.effect",
         "type": "reflect"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "涅槃余烬",
+      "attr": "朱雀",
+      "type": "trap",
+      "trap": {
+        "trigger": "coreDamaged",
+        "effect": {
+          "type": "reflect",
+          "n": 3
+        }
+      },
+      "text": "打出后盖放。如果你的核心受到伤害，你可以翻开并对伤害来源造成 3 点伤害。"
+    },
+    "sourceDigest": "a8f6f072dcb3fbcd9245aae36affb84ee08b9ef4b985b4fe5397ddc6b25f5b0e"
   },
   {
     "name": "焚粮",
@@ -364,7 +711,19 @@
         "path": "effect",
         "type": "burnFuel"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "焚粮",
+      "attr": "朱雀",
+      "type": "spell",
+      "effect": {
+        "type": "burnFuel",
+        "min": 1,
+        "buffPer": 2
+      },
+      "text": "焚粮为薪，士气如灼。弃任意张数的手牌单位（至少 1 张）：本回合选 1 个你的单位，其攻击力 +2×弃掉的数量。"
+    },
+    "sourceDigest": "fda49874e61619f0be09a8552740305454111914c84c2848328c270de9994a5a"
   },
   {
     "name": "焰迹",
@@ -380,7 +739,21 @@
         "path": "trap.effect",
         "type": "hitCore"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "焰迹",
+      "attr": "朱雀",
+      "type": "trap",
+      "trap": {
+        "trigger": "attackCore",
+        "side": "own",
+        "effect": {
+          "type": "hitCore"
+        }
+      },
+      "text": "火过留痕，燎原不绝。打出后盖放。如果你的单位攻击对方核心结算后，你可以翻开并追加 N 点伤害，N 为你的弃牌区中的单位数（N 为 0 不翻开）。"
+    },
+    "sourceDigest": "452499fd441f95d38fe4170280018c332dc31afe510fb98f690ed224a1c034bc"
   },
   {
     "name": "朱雀羽",
@@ -396,7 +769,22 @@
         "path": "deathrattle",
         "type": "deathDiscardDraw"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "朱雀羽",
+      "attr": "朱雀",
+      "type": "unit",
+      "atk": 2,
+      "hp": 2,
+      "deathrattle": {
+        "type": "deathDiscardDraw",
+        "discard": 1,
+        "draw": 2,
+        "optional": true
+      },
+      "text": "朱雀落羽，余烬不灭。如果此单位被消灭，你可以将 1 张手牌置入弃牌区；如果你如此做，就抽 2 张牌。"
+    },
+    "sourceDigest": "5db61331cedc39f71d94abf46e6c4d225703261ce5ae514a7202b88edb5e2613"
   },
   {
     "name": "冰夷",
@@ -413,7 +801,24 @@
         "path": "deathrattle",
         "type": "draw"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "冰夷",
+      "attr": "玄武",
+      "type": "unit",
+      "atk": 2,
+      "hp": 4,
+      "kw": [
+        "守护",
+        "遗蜕"
+      ],
+      "deathrattle": {
+        "type": "draw",
+        "n": 1
+      },
+      "text": "冰夷为甲，万夫莫开。守护。遗蜕：抽 1 张牌。"
+    },
+    "sourceDigest": "e53bfa795b841e999704f36096e015e322d5747cccf8b56bdf5040e8b3b2f1a9"
   },
   {
     "name": "玄龟",
@@ -425,7 +830,21 @@
       "kw",
       "shield"
     ],
-    "sourceSteps": []
+    "sourceSteps": [],
+    "declaration": {
+      "name": "玄龟",
+      "attr": "玄武",
+      "type": "unit",
+      "atk": 2,
+      "hp": 8,
+      "kw": [
+        "守护",
+        "护盾"
+      ],
+      "shield": 3,
+      "text": "负岳镇海，不动如山。"
+    },
+    "sourceDigest": "c3acb23281391a349b02a5e95f124a7f1b68dc39b4aa8d4b650e85cc82f1dc22"
   },
   {
     "name": "螣蛇",
@@ -438,7 +857,22 @@
       "shield",
       "overheat"
     ],
-    "sourceSteps": []
+    "sourceSteps": [],
+    "declaration": {
+      "name": "螣蛇",
+      "attr": "玄武",
+      "type": "unit",
+      "atk": 3,
+      "hp": 9,
+      "kw": [
+        "护盾",
+        "过热"
+      ],
+      "shield": 5,
+      "overheat": 3,
+      "text": "腾蛇乘雾，游于北冥。护盾 5。过热 3（攻击后自身受到 3 点伤害）。"
+    },
+    "sourceDigest": "0d0ea4696d5d32c1699ddafe04e0513a7df9c8d2a8036422b33a8aae2e6f0117"
   },
   {
     "name": "玄武·执明",
@@ -467,7 +901,53 @@
         "path": "divine.mech",
         "type": "divineGuardAtk"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "玄武·执明",
+      "attr": "玄武",
+      "type": "unit",
+      "atk": 5,
+      "hp": 12,
+      "kw": [
+        "守护",
+        "进化"
+      ],
+      "evolveFrom": "冰夷",
+      "evoStage": 1,
+      "skill": {
+        "name": "镇海",
+        "oncePerTurn": true,
+        "effect": {
+          "type": "shieldAll",
+          "n": 2
+        }
+      },
+      "enter": [
+        {
+          "type": "search",
+          "filter": {
+            "kind": "pulse",
+            "attr": "玄武",
+            "n": 1,
+            "to": "hand"
+          }
+        }
+      ],
+      "divine": {
+        "name": "玄冥",
+        "need": 3,
+        "needAttr": "玄武",
+        "dur": 3,
+        "mech": {
+          "type": "divineGuardAtk",
+          "n": 2
+        },
+        "effect": "你的所有单位获得「守护」，且攻击力 +2",
+        "divineType": "xuanwu"
+      },
+      "text": "进化自冰夷。执明镇北，四灵之首。守护。技能「镇海」：你的所有单位获得「护盾 2」。登场：检索 1 张玄武脉冲加入手牌。神威「玄冥」：如果你的场上有至少 3 个玄武单位，就可以发动：持续 3 轮：你的所有单位获得「守护」，且攻击力 +2。（旗舰）每回合，你只能发动此技能 1 次。"
+    },
+    "sourceDigest": "0c8990b4dc9e97a369d9a2faed1c2af639403b6fa5fcd799082c202765f74aeb"
   },
   {
     "name": "冰尉",
@@ -486,7 +966,28 @@
         "path": "enter.0",
         "type": "shieldAllOthers"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "冰尉",
+      "attr": "玄武",
+      "type": "unit",
+      "atk": 3,
+      "hp": 7,
+      "kw": [
+        "守护",
+        "进化"
+      ],
+      "evolveFrom": "冰夷",
+      "evoStage": 1,
+      "enter": [
+        {
+          "type": "shieldAllOthers",
+          "n": 1
+        }
+      ],
+      "text": "进化自冰夷。冰卒列阵，寒气森然。守护。登场：你的其他单位获得护盾 1。"
+    },
+    "sourceDigest": "9084c3eeb2526c313c4ef76e65b4c484034939d78dc1f4a0419586f91f0ed026"
   },
   {
     "name": "北冥鲲",
@@ -508,7 +1009,27 @@
         "path": "summonCondition",
         "type": "ownGrave"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "北冥鲲",
+      "attr": "玄武",
+      "type": "unit",
+      "atk": 8,
+      "hp": 12,
+      "kw": [
+        "守护"
+      ],
+      "passive": {
+        "type": "teamHp",
+        "n": 1
+      },
+      "summonCondition": {
+        "type": "ownGrave",
+        "n": 15
+      },
+      "text": "北冥有鱼，其名为鲲。守护。你的其他单位获得 +1 最大生命。你的弃牌区必须至少有 15 张牌，才能召唤此单位。"
+    },
+    "sourceDigest": "4d9e17705457572da2295a3bec89a88fa781df7c9040aec0966e883217fb1ca9"
   },
   {
     "name": "共工",
@@ -526,7 +1047,27 @@
         "path": "enter.0",
         "type": "discard"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "共工",
+      "attr": "玄武",
+      "type": "unit",
+      "atk": 6,
+      "hp": 9,
+      "kw": [
+        "守护",
+        "护盾"
+      ],
+      "shield": 3,
+      "enter": [
+        {
+          "type": "discard",
+          "n": 1
+        }
+      ],
+      "text": "水神怒触不周山。守护。护盾 3。入场：弃 1 张手牌。"
+    },
+    "sourceDigest": "00137ae67355fe837342e2805f9ddcf64afdff77118c43ade38d2cd471b20a9e"
   },
   {
     "name": "寒渊",
@@ -546,7 +1087,29 @@
         "path": "effect.1",
         "type": "search"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "寒渊",
+      "attr": "玄武",
+      "type": "spell",
+      "effect": [
+        {
+          "type": "discard",
+          "n": 2
+        },
+        {
+          "type": "search",
+          "filter": {
+            "kind": "unit",
+            "attr": "玄武",
+            "n": 2,
+            "to": "hand"
+          }
+        }
+      ],
+      "text": "北冥之底，万载寒渊。弃 2 张手牌：从牌库检索 2 张玄武单位加入手牌。"
+    },
+    "sourceDigest": "d434bb1581599796387e627803bfa06b29cc602c669a0955d50330b57b2d206f"
   },
   {
     "name": "弱水",
@@ -563,7 +1126,18 @@
         "path": "effect",
         "type": "stun"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "弱水",
+      "attr": "玄武",
+      "type": "spell",
+      "effect": {
+        "type": "stun"
+      },
+      "once": "sameName",
+      "text": "使目标单位眩晕（其下一个回合不能攻击）。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "7d2665392b8b92e0a6a336f618a1054261680dc0a94b9a928f7a9ccd5bb9ef55"
   },
   {
     "name": "北冥之渊",
@@ -580,7 +1154,18 @@
         "path": "effect",
         "type": "lock"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "北冥之渊",
+      "attr": "玄武",
+      "type": "spell",
+      "effect": {
+        "type": "lock"
+      },
+      "fieldLock": "玄武",
+      "text": "令对方的下一个回合 AP -1。如果你发动此效果，本回合你就不能发动其他玄武卡的效果。"
+    },
+    "sourceDigest": "2f5954d2fac9b0e5210c807e1e7a5733ee20b7dfddb4c2c5e33a09be10f4c8cb"
   },
   {
     "name": "凝霜",
@@ -596,7 +1181,18 @@
         "path": "effect",
         "type": "shieldUnit"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "凝霜",
+      "attr": "玄武",
+      "type": "spell",
+      "effect": {
+        "type": "shieldUnit",
+        "n": 5
+      },
+      "text": "目标单位获得「护盾 5」。"
+    },
+    "sourceDigest": "bde069d89d3c24bcb4d7898cf1502045bf7f0e417c65b6645041dc42c8ec7fc5"
   },
   {
     "name": "龟息",
@@ -613,7 +1209,20 @@
         "path": "effect",
         "type": "healShieldCore"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "龟息",
+      "attr": "玄武",
+      "type": "spell",
+      "effect": {
+        "type": "healShieldCore",
+        "heal": 6,
+        "shield": 3
+      },
+      "once": "sameName",
+      "text": "回复你的核心 6 点生命，且其获得「护盾 3」。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "d93a3a985dca5c3e628bf729e46bf5fca3798f833a235849ad67140c41e11b1d"
   },
   {
     "name": "渊瞳",
@@ -633,7 +1242,26 @@
         "path": "enter.1",
         "type": "draw"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "渊瞳",
+      "attr": "玄武",
+      "type": "unit",
+      "atk": 2,
+      "hp": 4,
+      "enter": [
+        {
+          "type": "discard",
+          "n": 1
+        },
+        {
+          "type": "draw",
+          "n": 1
+        }
+      ],
+      "text": "渊底之瞳，窥见所需。进场：弃 1 张手牌，抽 1 张。"
+    },
+    "sourceDigest": "bc376669653034e25599ba6ce11e0e398ebf652bd0258dafb1d1d7551912c1e5"
   },
   {
     "name": "血涟",
@@ -657,7 +1285,34 @@
         "path": "effect.2",
         "type": "look"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "血涟",
+      "attr": "玄武",
+      "type": "spell",
+      "effect": [
+        {
+          "type": "payLife",
+          "n": 3
+        },
+        {
+          "type": "shieldUnit",
+          "n": 3
+        },
+        {
+          "type": "look",
+          "top": 8,
+          "pick": 1,
+          "filter": {
+            "kind": "unit",
+            "attr": "玄武"
+          },
+          "rest": "shuffle"
+        }
+      ],
+      "text": "以血为引。支付 3 点核心生命：目标单位获得护盾 3，然后看牌库顶 8 选 1 张玄武单位加入手牌，其余洗回牌库。"
+    },
+    "sourceDigest": "2698134659a976bb8b89fe855ba4a52f5620922bfec6613ddda2006d1489c7c0"
   },
   {
     "name": "渊引",
@@ -677,7 +1332,29 @@
         "path": "effect.1",
         "type": "search"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "渊引",
+      "attr": "玄武",
+      "type": "spell",
+      "effect": [
+        {
+          "type": "discard",
+          "n": 2
+        },
+        {
+          "type": "search",
+          "filter": {
+            "kind": "unit",
+            "attr": "玄武",
+            "n": 1,
+            "to": "hand"
+          }
+        }
+      ],
+      "text": "弃 2 张手牌：从牌库检索 1 张玄武单位加入手牌。"
+    },
+    "sourceDigest": "6dbd9fdf020d9967b74c2b99ff1cd540b0815a4a1e69c42ff29b89cfd5310199"
   },
   {
     "name": "玄召",
@@ -694,7 +1371,24 @@
         "path": "effect",
         "type": "search"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "玄召",
+      "attr": "玄武",
+      "type": "spell",
+      "effect": {
+        "type": "search",
+        "filter": {
+          "kind": "unit",
+          "attr": "玄武",
+          "n": 1,
+          "to": "hand"
+        }
+      },
+      "once": "sameName",
+      "text": "从牌库检索 1 张玄武单位加入手牌。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "95618f77c04bc9bd1a0d96bdbd796549638c6b779fe3282b594050b0688b5698"
   },
   {
     "name": "冰封",
@@ -710,7 +1404,20 @@
         "path": "trap.effect",
         "type": "stunAttacker"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "冰封",
+      "attr": "玄武",
+      "type": "trap",
+      "trap": {
+        "trigger": "attacking",
+        "effect": {
+          "type": "stunAttacker"
+        }
+      },
+      "text": "打出后盖放。如果对方单位攻击，你可以翻开并使其眩晕。"
+    },
+    "sourceDigest": "145ce29c36769b39230b207d4f4cb58b2f071c4bf999b881d0a35c9b3b0642f2"
   },
   {
     "name": "寒鉴",
@@ -726,7 +1433,20 @@
         "path": "trap.effect",
         "type": "cancelSpell"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "寒鉴",
+      "attr": "玄武",
+      "type": "trap",
+      "trap": {
+        "trigger": "spellTarget",
+        "effect": {
+          "type": "cancelSpell"
+        }
+      },
+      "text": "打出后盖放。如果对方的法术指定你的单位，你可以翻开并使其无效。"
+    },
+    "sourceDigest": "326f4b96fdf3e3fc4689dabb781586e90d7934315d0864e075f8b8b4ebc87076"
   },
   {
     "name": "观水",
@@ -749,7 +1469,29 @@
         "path": "passive",
         "type": "lifeDiffAura"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "观水",
+      "attr": "玄武",
+      "type": "unit",
+      "atk": 4,
+      "hp": 6,
+      "kw": [
+        "守护"
+      ],
+      "once": "sameName",
+      "summonCondition": {
+        "type": "lifeBehind"
+      },
+      "passive": {
+        "type": "lifeDiffAura",
+        "per": 10,
+        "cap": 3,
+        "deathDraw": 2
+      },
+      "text": "渊深自映，处下而盈。守护。你的核心生命必须低于对方，才能部署此单位。逆境：你的核心生命每比对方低 10 点，就 +1 档（至多 3 档）；每有 1 档，就使你的检索效果多找 1 张；只要档位至少为 1，你的单位每死亡 1 个，就抽 1 张牌（每回合至多因此抽 1+档位 张）。"
+    },
+    "sourceDigest": "1653cbbb5e51fe22c87d35c7bde63dbf46316da28bc094fb57f92cd2597a82bc"
   },
   {
     "name": "借势",
@@ -766,7 +1508,21 @@
         "path": "effect",
         "type": "borrowMight"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "借势",
+      "attr": "玄武",
+      "type": "spell",
+      "once": "sameName",
+      "effect": {
+        "type": "borrowMight",
+        "half": true,
+        "killDraw": 1,
+        "fallback": "draw1"
+      },
+      "text": "借力打力，因势利导。每回合，你只能使用 1 张同名卡。本回合你的单位攻击力 +X（X 为对方场上攻击力最高单位的攻击力的一半，向下取整；如果 X 为 0，就改为抽 1 张牌）。本回合，你的单位每消灭 1 个对方单位，就抽 1 张牌。"
+    },
+    "sourceDigest": "ff269e027f8220ef216b549d84903f2777043372de9e596e2ae5c19a414600af"
   },
   {
     "name": "蓄澜",
@@ -783,7 +1539,21 @@
         "path": "effect",
         "type": "gatheringTide"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "蓄澜",
+      "attr": "玄武",
+      "type": "spell",
+      "once": "sameName",
+      "effect": {
+        "type": "gatheringTide",
+        "per": 2,
+        "cap": 3,
+        "fallback": "draw1"
+      },
+      "text": "水蓄而决，其势难当。每回合，你只能使用 1 张同名卡。本回合你的单位攻击力 +2×蓄力值（蓄力值为你连续未部署单位的回合数，含本回合至多 3；如果蓄力为 0，就改为抽 1 张牌）。打出时消耗全部蓄力值；部署单位后蓄力清零。"
+    },
+    "sourceDigest": "81faea07cb4590ae200366e379bb3010a0da775bc8497bb3a3213a717ba89d60"
   },
   {
     "name": "竭泽",
@@ -804,7 +1574,27 @@
         "path": "effect.1",
         "type": "drawByPool"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "竭泽",
+      "attr": "玄武",
+      "type": "spell",
+      "once": "sameName",
+      "effect": [
+        {
+          "type": "discard",
+          "n": 1
+        },
+        {
+          "type": "drawByPool",
+          "base": 30,
+          "div": 10,
+          "cap": 3
+        }
+      ],
+      "text": "水落石出，泽竭而渔。每回合，你只能使用 1 张同名卡。弃 1 张手牌：抽 X 张牌，X 为 1 + ⌊(30 − 双方牌库剩余合计) / 10⌋（至多 3）。"
+    },
+    "sourceDigest": "f56b3f63d48d09815fe729939e5c160d5762ec4eb1de007471ef79d3d763e0c8"
   },
   {
     "name": "回流",
@@ -826,7 +1616,26 @@
         "path": "effect.1",
         "type": "graveRecover"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "回流",
+      "attr": "玄武",
+      "type": "spell",
+      "once": "sameName",
+      "selfAttackLock": true,
+      "effect": [
+        {
+          "type": "discard",
+          "n": 2
+        },
+        {
+          "type": "graveRecover",
+          "n": 1
+        }
+      ],
+      "text": "周流不息，退而复还。每回合，你只能使用 1 张同名卡。弃 2 张手牌，本回合你的单位不能攻击。从你的弃牌区任选 1 张牌，加入你的手牌。"
+    },
+    "sourceDigest": "70b148188fe267de4e34ca89bcb847473973a1ccd6f69222dd8764d5f7eeb60a"
   },
   {
     "name": "天狼",
@@ -842,7 +1651,20 @@
         "path": "passive",
         "type": "bonusCore"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "天狼",
+      "attr": "白虎",
+      "type": "unit",
+      "atk": 4,
+      "hp": 4,
+      "passive": {
+        "type": "bonusCore",
+        "n": 1
+      },
+      "text": "天狼啸月，寒光凛冽。如果此单位攻击对方核心，则额外造成 1 点伤害。"
+    },
+    "sourceDigest": "c2b63e66e5ca585ba47ac6a40ff5655fd7ab5b3a1b82181061088d2ddf626468"
   },
   {
     "name": "残牙",
@@ -853,7 +1675,19 @@
     "ruleFields": [
       "kw"
     ],
-    "sourceSteps": []
+    "sourceSteps": [],
+    "declaration": {
+      "name": "残牙",
+      "attr": "白虎",
+      "type": "unit",
+      "atk": 3,
+      "hp": 3,
+      "kw": [
+        "突袭"
+      ],
+      "text": "虎口余刃，断而后利。突袭。可进化为「破军」。"
+    },
+    "sourceDigest": "ac5ddf9e06327591c308266581e3bab9e7a7d0ebd8682c6839fafbea511c7ce7"
   },
   {
     "name": "白额虎",
@@ -870,7 +1704,23 @@
         "path": "sacrifice",
         "type": "buffUnitAtk"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "白额虎",
+      "attr": "白虎",
+      "type": "unit",
+      "atk": 3,
+      "hp": 4,
+      "kw": [
+        "献祭"
+      ],
+      "sacrifice": {
+        "type": "buffUnitAtk",
+        "n": 3
+      },
+      "text": "献祭：牺牲此单位，令一个你的白虎单位本回合攻击力 +3。"
+    },
+    "sourceDigest": "9103fa99fddbe3f15baa9363f99c7e55d02f4dc451151095a7758ac655d5a00a"
   },
   {
     "name": "断金",
@@ -886,7 +1736,18 @@
         "path": "effect",
         "type": "vsShieldUnit"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "断金",
+      "attr": "白虎",
+      "type": "spell",
+      "effect": {
+        "type": "vsShieldUnit",
+        "n": 8
+      },
+      "text": "对一个带护盾的单位造成 8 点伤害，无视护盾。"
+    },
+    "sourceDigest": "b8c0659bf87586149aef04e74d7a77e1410aedb84d42998578e33e28147e9fdf"
   },
   {
     "name": "虎啸",
@@ -902,7 +1763,21 @@
         "path": "trap.effect",
         "type": "unit"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "虎啸",
+      "attr": "白虎",
+      "type": "trap",
+      "trap": {
+        "trigger": "enter",
+        "effect": {
+          "type": "unit",
+          "n": 3
+        }
+      },
+      "text": "打出后盖放。如果对方单位入场，你可以翻开并对其造成 3 点伤害。"
+    },
+    "sourceDigest": "918022e6f15afc65756a849e08eac743556a41cfd8ca4416222802bb8a0403f4"
   },
   {
     "name": "裂金",
@@ -922,7 +1797,24 @@
         "path": "effect.1",
         "type": "drawIfKill"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "裂金",
+      "attr": "白虎",
+      "type": "spell",
+      "effect": [
+        {
+          "type": "unit",
+          "n": 5
+        },
+        {
+          "type": "drawIfKill",
+          "n": 1
+        }
+      ],
+      "text": "对目标单位造成 5 点伤害；如果其熔毁，就抽 1 张。"
+    },
+    "sourceDigest": "c98d1defb4cef7c2dd8be6bad496d1cc5a15218990549fb7f395a76b30c62613"
   },
   {
     "name": "庚金",
@@ -939,7 +1831,18 @@
         "path": "effect",
         "type": "pierceBuff"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "庚金",
+      "attr": "白虎",
+      "type": "spell",
+      "effect": {
+        "type": "pierceBuff"
+      },
+      "once": "sameName",
+      "text": "本回合一个你的白虎单位获得「穿透」。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "44c60f05caf5f449ae15002c964efd94290cfa8bb9da47d69a24b8c5b54323a7"
   },
   {
     "name": "破军",
@@ -953,7 +1856,26 @@
       "evoStage",
       "atkGrowth"
     ],
-    "sourceSteps": []
+    "sourceSteps": [],
+    "declaration": {
+      "name": "破军",
+      "attr": "白虎",
+      "type": "unit",
+      "atk": 9,
+      "hp": 6,
+      "kw": [
+        "锋锐",
+        "进化"
+      ],
+      "evolveFrom": "残牙",
+      "evoStage": 1,
+      "atkGrowth": {
+        "attr": "白虎",
+        "n": 1
+      },
+      "text": "进化自残牙。破军为锋，杀伐四方。只要此单位在场，你的白虎单位每攻击 1 次，就攻击力 +1。锋锐：攻击后本回合攻击力 +1（高攻单位至多 +3）。"
+    },
+    "sourceDigest": "636fdc43dd9be3a050ffcf7a87325c7ec4f8c26ef13fe703e6c187b6f73123ce"
   },
   {
     "name": "蓐收",
@@ -975,7 +1897,32 @@
         "path": "summonCondition",
         "type": "ownUnitName"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "蓐收",
+      "attr": "白虎",
+      "type": "unit",
+      "atk": 6,
+      "hp": 6,
+      "kw": [
+        "锋锐"
+      ],
+      "skill": {
+        "name": "刑杀",
+        "oncePerTurn": true,
+        "effect": {
+          "type": "aoe",
+          "n": 2
+        }
+      },
+      "summonCondition": {
+        "type": "ownUnitName",
+        "name": "天狼",
+        "n": 1
+      },
+      "text": "金神主刑杀。锋锐。技能「刑杀」：对对方所有单位造成 2 点伤害。你的场上必须至少有 1 个天狼，才能召唤此单位。每回合，你只能发动此技能 1 次。"
+    },
+    "sourceDigest": "cb33e6150f9f24c58162b87033b52e2f05efd92b4c9b4be066f27789f6d5ec6c"
   },
   {
     "name": "歃血",
@@ -999,7 +1946,30 @@
         "path": "effect.2",
         "type": "ignoreShieldAll"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "歃血",
+      "attr": "白虎",
+      "type": "spell",
+      "effect": [
+        {
+          "type": "payLife",
+          "n": 2
+        },
+        {
+          "type": "unit",
+          "n": 4
+        },
+        {
+          "type": "ignoreShieldAll",
+          "filter": {
+            "attr": "白虎"
+          }
+        }
+      ],
+      "text": "歃血为誓。支付 2 点核心生命：对目标单位造成 4 点伤害，然后本回合你的白虎单位无视护盾。"
+    },
+    "sourceDigest": "5fdcd9b60ae7ecdc50901e8faa63d31469db06ab8bf36df0b659df3e70de81e5"
   },
   {
     "name": "虎符",
@@ -1019,7 +1989,31 @@
         "path": "effect.1",
         "type": "look"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "虎符",
+      "attr": "白虎",
+      "type": "spell",
+      "effect": [
+        {
+          "type": "discard",
+          "n": 1
+        },
+        {
+          "type": "look",
+          "top": 8,
+          "pick": 1,
+          "filter": {
+            "kind": "unit",
+            "attr": "白虎"
+          },
+          "to": "hand",
+          "rest": "shuffle"
+        }
+      ],
+      "text": "弃 1 张手牌：看牌库顶 8 选 1 张白虎单位，加入手牌，其余洗回牌库。"
+    },
+    "sourceDigest": "a8c1a3c7f1923dc43b13c75b2a08b7fa8cb39bdd2ddc2da77996f8a8f2b5c5bb"
   },
   {
     "name": "白虎·监兵",
@@ -1048,7 +2042,49 @@
         "path": "divine.mech",
         "type": "divineFengrui"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "白虎·监兵",
+      "attr": "白虎",
+      "type": "unit",
+      "atk": 8,
+      "hp": 8,
+      "kw": [
+        "锋锐",
+        "进化"
+      ],
+      "evolveFrom": "天狼",
+      "evoStage": 1,
+      "passive": {
+        "type": "bonusVsShield",
+        "n": 3
+      },
+      "enter": [
+        {
+          "type": "search",
+          "filter": {
+            "kind": "pulse",
+            "attr": "白虎",
+            "n": 1,
+            "to": "hand"
+          }
+        }
+      ],
+      "divine": {
+        "name": "锋鸣",
+        "need": 3,
+        "needAttr": "白虎",
+        "dur": 2,
+        "mech": {
+          "type": "divineFengrui",
+          "atk": 2
+        },
+        "effect": "你的白虎单位攻击力 +2，且获得「突袭」与「穿透」，持续 2 轮",
+        "divineType": "baihu"
+      },
+      "text": "进化自天狼。监兵执锐，锋芒无匹。锋锐。如果此单位攻击的目标带有护盾，则此单位对其造成的伤害 +3。登场：检索 1 张白虎脉冲加入手牌。神威「锋鸣」：如果你场上有至少 3 个白虎单位，就可以发动：你的所有白虎单位攻击力 +2，且获得「突袭」与「穿透」，持续 2 轮。（旗舰）"
+    },
+    "sourceDigest": "c2e9f95536c5753715344719923ba560f468bec4bf3de10d986bdc5055b69957"
   },
   {
     "name": "贪狼",
@@ -1065,7 +2101,23 @@
         "path": "summonCondition",
         "type": "coreHpAtMost"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "贪狼",
+      "attr": "白虎",
+      "type": "unit",
+      "atk": 8,
+      "hp": 8,
+      "kw": [
+        "锋锐"
+      ],
+      "summonCondition": {
+        "type": "coreHpAtMost",
+        "n": 25
+      },
+      "text": "星宿主杀，无坚不摧。锋锐。你的核心生命必须不高于 25，才能召唤此单位。"
+    },
+    "sourceDigest": "c886faa2d8f20324b67e93e4bbab970b0f9d030e01af25f8b193f27ddd49455d"
   },
   {
     "name": "白虹",
@@ -1082,7 +2134,19 @@
         "path": "effect",
         "type": "aoePierce"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "白虹",
+      "attr": "白虎",
+      "type": "spell",
+      "effect": {
+        "type": "aoePierce",
+        "n": 4
+      },
+      "fieldLock": "白虎",
+      "text": "对所有对方单位造成 4 点穿透伤害。如果你发动此效果，本回合你就不能发动其他白虎卡的效果。"
+    },
+    "sourceDigest": "ab25f4c4c422d6299b5f53adb2600a9abc0c1afbe0842b5515126be918d1ad26"
   },
   {
     "name": "锐虎",
@@ -1093,7 +2157,20 @@
     "ruleFields": [
       "kw"
     ],
-    "sourceSteps": []
+    "sourceSteps": [],
+    "declaration": {
+      "name": "锐虎",
+      "attr": "白虎",
+      "type": "unit",
+      "atk": 5,
+      "hp": 4,
+      "kw": [
+        "突袭",
+        "锋锐"
+      ],
+      "text": "锐牙新砺，一击致命。突袭。锋锐。"
+    },
+    "sourceDigest": "06d49def8d1170bbd330e1f17a7cd1225319293c0227dd518d8597955151f958"
   },
   {
     "name": "虎贲",
@@ -1110,7 +2187,24 @@
         "path": "effect",
         "type": "search"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "虎贲",
+      "attr": "白虎",
+      "type": "spell",
+      "effect": {
+        "type": "search",
+        "filter": {
+          "kind": "unit",
+          "attr": "白虎",
+          "n": 1,
+          "to": "hand"
+        }
+      },
+      "once": "sameName",
+      "text": "从牌库检索 1 张白虎单位加入手牌。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "520d0e0c8a272068b04798c78d4e605e46f04cd2b8a1cb0095eaee00fd3e898e"
   },
   {
     "name": "青鸾",
@@ -1127,7 +2221,25 @@
         "path": "enter.0",
         "type": "draw"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "青鸾",
+      "attr": "青龙",
+      "type": "unit",
+      "atk": 3,
+      "hp": 3,
+      "kw": [
+        "隐匿"
+      ],
+      "enter": [
+        {
+          "type": "draw",
+          "n": 1
+        }
+      ],
+      "text": "青鸾衔书，隐于云间。隐匿。登场：抽 1 张牌。"
+    },
+    "sourceDigest": "f05cf73963e667adde802849a81e3e73ea95e579161ebe15c433c7587199ef5f"
   },
   {
     "name": "螭龙",
@@ -1144,7 +2256,23 @@
         "path": "passive",
         "type": "teamAtk"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "螭龙",
+      "attr": "青龙",
+      "type": "unit",
+      "atk": 5,
+      "hp": 3,
+      "kw": [
+        "隐匿"
+      ],
+      "passive": {
+        "type": "teamAtk",
+        "n": 1
+      },
+      "text": "无角之龙，潜行九渊。隐匿。你场上每有 1 个其他单位，此单位就攻击力 +1。"
+    },
+    "sourceDigest": "c3312e0f52489d2a7b72685efedc5119c1a9b3d6006a17978107d9691fd33692"
   },
   {
     "name": "青苗",
@@ -1161,7 +2289,23 @@
         "path": "deathrattle",
         "type": "draw"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "青苗",
+      "attr": "青龙",
+      "type": "unit",
+      "atk": 1,
+      "hp": 3,
+      "kw": [
+        "遗蜕"
+      ],
+      "deathrattle": {
+        "type": "draw",
+        "n": 1
+      },
+      "text": "青青翠苗，生生不息。遗蜕：抽 1 张牌。"
+    },
+    "sourceDigest": "faa63b41afea1b2703e5f9c218cbbe02318135f1bb20a82246a08c69dc7eee1c"
   },
   {
     "name": "牺木",
@@ -1178,7 +2322,23 @@
         "path": "sacrifice",
         "type": "draw"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "牺木",
+      "attr": "青龙",
+      "type": "unit",
+      "atk": 1,
+      "hp": 4,
+      "kw": [
+        "献祭"
+      ],
+      "sacrifice": {
+        "type": "draw",
+        "n": 2
+      },
+      "text": "献祭：牺牲此单位，抽 2 张牌。"
+    },
+    "sourceDigest": "bf0585d7a17310f27220bbd46e5f682a09b06db43bdcb2b60fab9970dcd6e278"
   },
   {
     "name": "应龙",
@@ -1197,7 +2357,26 @@
         "path": "passive",
         "type": "teamAtk"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "应龙",
+      "attr": "青龙",
+      "type": "unit",
+      "atk": 6,
+      "hp": 6,
+      "kw": [
+        "共鸣",
+        "进化"
+      ],
+      "evolveFrom": "螭龙",
+      "evoStage": 1,
+      "passive": {
+        "type": "teamAtk",
+        "n": 1
+      },
+      "text": "进化自螭龙。有翼神龙，群英共鸣。你场上每有 1 个其他单位，此单位就攻击力 +1。"
+    },
+    "sourceDigest": "57ab0c7bd87c6f2670cd3562245a736352ae1da9c12025428a2720f0b6713592"
   },
   {
     "name": "木灵",
@@ -1216,7 +2395,26 @@
         "path": "passive",
         "type": "teamBuff"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "木灵",
+      "attr": "青龙",
+      "type": "unit",
+      "atk": 5,
+      "hp": 6,
+      "kw": [
+        "进化"
+      ],
+      "evolveFrom": "青苗",
+      "evoStage": 1,
+      "passive": {
+        "type": "teamBuff",
+        "atk": 1,
+        "hp": 1
+      },
+      "text": "进化自青苗。草木有灵，生生不息。你的其他单位获得 +1/+1。"
+    },
+    "sourceDigest": "21f5cbc417032a5bee45a329c826206fb6ab0f864c93b4071e50411134f6c708"
   },
   {
     "name": "建木",
@@ -1235,7 +2433,26 @@
         "path": "passive",
         "type": "teamBuff"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "建木",
+      "attr": "青龙",
+      "type": "unit",
+      "atk": 7,
+      "hp": 9,
+      "kw": [
+        "进化"
+      ],
+      "evolveFrom": "木灵",
+      "evoStage": 2,
+      "passive": {
+        "type": "teamBuff",
+        "atk": 2,
+        "hp": 2
+      },
+      "text": "进化自木灵。建木通天，万物凭依。你的其他单位获得 +2/+2。"
+    },
+    "sourceDigest": "d4bca49d280f1e2606186ca2ee814ecf96a8994dd0e88d208b746124ba56feeb"
   },
   {
     "name": "青龙·孟章",
@@ -1264,7 +2481,55 @@
         "path": "divine.mech",
         "type": "divineBuffRush"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "青龙·孟章",
+      "attr": "青龙",
+      "type": "unit",
+      "atk": 6,
+      "hp": 8,
+      "kw": [
+        "隐匿",
+        "进化"
+      ],
+      "evolveFrom": "青鸾",
+      "evoStage": 1,
+      "skill": {
+        "name": "生发",
+        "oncePerTurn": true,
+        "effect": {
+          "type": "buffUnit",
+          "atk": 2,
+          "hp": 2
+        }
+      },
+      "enter": [
+        {
+          "type": "search",
+          "filter": {
+            "kind": "pulse",
+            "attr": "青龙",
+            "n": 1,
+            "to": "hand"
+          }
+        }
+      ],
+      "divine": {
+        "name": "汲灵",
+        "need": 4,
+        "needAttr": "任意",
+        "dur": 2,
+        "mech": {
+          "type": "divineBuffRush",
+          "atk": 1,
+          "hp": 1
+        },
+        "effect": "你的所有单位获得 +1/+1 与「突袭」",
+        "divineType": "qinglong"
+      },
+      "text": "进化自青鸾。孟章司春，万物生长。隐匿。技能「生发」：目标你的单位获得 +2/+2（本回合，生命值部分即时获得）。登场：检索 1 张青龙脉冲加入手牌。神威「汲灵」：如果你的场上有至少 4 个单位，就可以发动：持续 2 轮：你的所有单位获得 +1/+1 与「突袭」。（旗舰）每回合，你只能发动此技能 1 次。"
+    },
+    "sourceDigest": "9c41089a6e954487fc30c98df97df66efa3bf0b1eca994a392ae632e5e5de5f8"
   },
   {
     "name": "句芒",
@@ -1281,7 +2546,26 @@
         "path": "skill.effect",
         "type": "buffUnit"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "句芒",
+      "attr": "青龙",
+      "type": "unit",
+      "atk": 5,
+      "hp": 8,
+      "skill": {
+        "name": "生发",
+        "oncePerTurn": true,
+        "effect": {
+          "type": "buffUnit",
+          "atk": 2,
+          "hp": 2
+        }
+      },
+      "fieldLock": "青龙",
+      "text": "春神司生发。技能「生发」：目标你的单位获得 +2/+2（本回合，生命值部分即时获得）。如果你发动此效果，本回合你就不能发动其他青龙卡的效果。每回合，你只能发动此技能 1 次。"
+    },
+    "sourceDigest": "050121a5f983abd83e5e5f7fce65d1dd235fab3ac06f4635660bca45fa846718"
   },
   {
     "name": "春风",
@@ -1298,7 +2582,19 @@
         "path": "effect",
         "type": "heal"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "春风",
+      "attr": "青龙",
+      "type": "spell",
+      "effect": {
+        "type": "heal",
+        "n": 5
+      },
+      "once": "sameName",
+      "text": "回复你的核心 5 点生命。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "270d87d31f9086d555245a6af313ac062ec2f55a872841d1a7bca7f8139ff0ec"
   },
   {
     "name": "木甲",
@@ -1315,7 +2611,20 @@
         "path": "effect",
         "type": "buffUnit"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "木甲",
+      "attr": "青龙",
+      "type": "spell",
+      "effect": {
+        "type": "buffUnit",
+        "atk": 3,
+        "hp": 3
+      },
+      "once": "sameName",
+      "text": "目标单位本回合获得 +3/+3（生命值部分即时获得）。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "51a5a6d522a0d3aa0909aa29963b6063bcea4ac65228f039e83ad14bd5ad9f4e"
   },
   {
     "name": "缚龙索",
@@ -1336,7 +2645,24 @@
         "path": "effect.1",
         "type": "unit"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "缚龙索",
+      "attr": "青龙",
+      "type": "spell",
+      "effect": [
+        {
+          "type": "stun"
+        },
+        {
+          "type": "unit",
+          "n": 2
+        }
+      ],
+      "once": "sameName",
+      "text": "龙索缚形，动弹不得。目标单位眩晕，并对其造成 2 点伤害。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "90e599fb57b85064f7bd44af8288dc9996953892d4498256f536c500c8b0c1b1"
   },
   {
     "name": "春雨",
@@ -1357,7 +2683,26 @@
         "path": "effect.1",
         "type": "shieldUnit"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "春雨",
+      "attr": "青龙",
+      "type": "spell",
+      "effect": [
+        {
+          "type": "buffUnit",
+          "atk": 1,
+          "hp": 1
+        },
+        {
+          "type": "shieldUnit",
+          "n": 1
+        }
+      ],
+      "once": "sameName",
+      "text": "春雨贵如油。目标你的单位获得 +1/+1 与护盾 1。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "b20000c4bf466b9dbb68279e384b5f657a348d53924e9957fbd910a0cf2e748a"
   },
   {
     "name": "青翠",
@@ -1374,7 +2719,20 @@
         "path": "effect",
         "type": "buffUnit"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "青翠",
+      "attr": "青龙",
+      "type": "spell",
+      "effect": {
+        "type": "buffUnit",
+        "atk": 2,
+        "hp": 2
+      },
+      "once": "sameName",
+      "text": "青翠凝碧，万物勃发。目标你的单位本回合获得 +2/+2（生命值部分即时获得）。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "7abcd98a459758bf135daeeb3739aab23efc83c409e374e2d9e3d4f6238b54c9"
   },
   {
     "name": "移栽",
@@ -1394,7 +2752,29 @@
         "path": "effect.1",
         "type": "search"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "移栽",
+      "attr": "青龙",
+      "type": "spell",
+      "effect": [
+        {
+          "type": "discard",
+          "n": 1
+        },
+        {
+          "type": "search",
+          "filter": {
+            "kind": "unit",
+            "attr": "青龙",
+            "n": 1,
+            "to": "hand"
+          }
+        }
+      ],
+      "text": "弃 1 张手牌：从牌库检索 1 张青龙单位，加入手牌。"
+    },
+    "sourceDigest": "4d2981a5bce114dbb8b676d0a47af8375bda75da6440870e227c77f45cf6684e"
   },
   {
     "name": "藤缚",
@@ -1410,7 +2790,21 @@
         "path": "trap.effect",
         "type": "unit"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "藤缚",
+      "attr": "青龙",
+      "type": "trap",
+      "trap": {
+        "trigger": "enter",
+        "effect": {
+          "type": "unit",
+          "n": 5
+        }
+      },
+      "text": "打出后盖放。如果对方单位入场，你可以翻开并对其造成 5 点伤害。"
+    },
+    "sourceDigest": "9034e58564a9f374f4c8def783f119a67fd8916758435da46608bd2672b358be"
   },
   {
     "name": "青帝侍",
@@ -1429,7 +2823,33 @@
         "path": "enter.0",
         "type": "search"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "青帝侍",
+      "attr": "青龙",
+      "type": "unit",
+      "atk": 4,
+      "hp": 6,
+      "kw": [
+        "隐匿",
+        "进化"
+      ],
+      "evolveFrom": "青鸾",
+      "evoStage": 1,
+      "enter": [
+        {
+          "type": "search",
+          "filter": {
+            "kind": "unit",
+            "name": "青苗",
+            "n": 1,
+            "to": "hand"
+          }
+        }
+      ],
+      "text": "进化自青鸾。青帝近侍，执印传诏。隐匿。登场：从牌库检索 1 张「青苗」加入手牌。"
+    },
+    "sourceDigest": "051e087479b99bd55bdc34270637c22aefde2e0f11c08e9c689744650c9f8689"
   },
   {
     "name": "雨露",
@@ -1446,7 +2866,24 @@
         "path": "effect",
         "type": "search"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "雨露",
+      "attr": "青龙",
+      "type": "spell",
+      "effect": {
+        "type": "search",
+        "filter": {
+          "kind": "unit",
+          "attr": "青龙",
+          "n": 1,
+          "to": "hand"
+        }
+      },
+      "once": "sameName",
+      "text": "从牌库检索 1 张青龙单位加入手牌。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "c9ae83069a4607a948274e64ed86d1ac335a6f2efa8875aff6bd1b1c4f6882bd"
   },
   {
     "name": "洞察",
@@ -1463,7 +2900,19 @@
         "path": "effect",
         "type": "draw"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "洞察",
+      "attr": "中立",
+      "type": "spell",
+      "effect": {
+        "type": "draw",
+        "n": 2
+      },
+      "once": "sameName",
+      "text": "抽 2 张牌。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "4a8472fd2aadd181eaa929628b9142c543e76bbf5ee4acc577c5fb0f896c08e7"
   },
   {
     "name": "传讯",
@@ -1479,7 +2928,18 @@
         "path": "effect",
         "type": "draw"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "传讯",
+      "attr": "中立",
+      "type": "spell",
+      "effect": {
+        "type": "draw",
+        "n": 1
+      },
+      "text": "抽 1 张牌。"
+    },
+    "sourceDigest": "f6e0a710193ace977cb3444f3e2752ddab19fb76a621515f62ef9309bb9f629e"
   },
   {
     "name": "引路",
@@ -1496,7 +2956,23 @@
         "path": "effect",
         "type": "search"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "引路",
+      "attr": "中立",
+      "type": "spell",
+      "effect": {
+        "type": "search",
+        "filter": {
+          "kind": "pulse",
+          "n": 1,
+          "to": "hand"
+        }
+      },
+      "once": "sameName",
+      "text": "拨云见路。从牌库检索 1 张脉冲加入手牌。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "67ff38d48b7034b628110b8092a40e97b5c88c320d2b5e646eabc3715597b186"
   },
   {
     "name": "星火",
@@ -1512,7 +2988,22 @@
         "path": "effect.0",
         "type": "look"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "星火",
+      "attr": "中立",
+      "type": "spell",
+      "effect": [
+        {
+          "type": "look",
+          "top": 3,
+          "pick": 1,
+          "rest": "shuffle"
+        }
+      ],
+      "text": "看牌库顶 3 选 1 张加入手牌，其余洗回牌库。"
+    },
+    "sourceDigest": "6dc7853b59491ba2455c34c0ac1173a6ab5d2a6f65954c256b3f564211c95680"
   },
   {
     "name": "蓄势",
@@ -1532,7 +3023,24 @@
         "path": "effect.1",
         "type": "draw"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "蓄势",
+      "attr": "中立",
+      "type": "spell",
+      "effect": [
+        {
+          "type": "discard",
+          "n": 1
+        },
+        {
+          "type": "draw",
+          "n": 2
+        }
+      ],
+      "text": "弃 1 张：抽 2 张。"
+    },
+    "sourceDigest": "e264524dfae6e78bc623c8346cf3251642025a315791ec354fe65423cc599ca3"
   },
   {
     "name": "整备",
@@ -1549,7 +3057,26 @@
         "path": "effect.0",
         "type": "look"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "整备",
+      "attr": "中立",
+      "type": "spell",
+      "effect": [
+        {
+          "type": "look",
+          "top": 8,
+          "pick": 1,
+          "filter": {
+            "kind": "unit"
+          },
+          "rest": "shuffle"
+        }
+      ],
+      "once": "sameName",
+      "text": "看牌库顶 8 选 1 张单位加入手牌，其余洗回牌库。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "ba2ee7c484bcb23da555153a50f7a43a98cc987c77e5b3fe767ed0dc1243d029"
   },
   {
     "name": "止戈",
@@ -1565,7 +3092,17 @@
         "path": "effect",
         "type": "stunAttack"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "止戈",
+      "attr": "中立",
+      "type": "spell",
+      "effect": {
+        "type": "stunAttack"
+      },
+      "text": "目标单位本回合不能攻击。"
+    },
+    "sourceDigest": "8fbe6202de87c6539c79c135412d2050721e8a8e2d05e18d7e54665eb406f02c"
   },
   {
     "name": "净化",
@@ -1582,7 +3119,18 @@
         "path": "effect",
         "type": "dispel"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "净化",
+      "attr": "中立",
+      "type": "spell",
+      "effect": {
+        "type": "dispel"
+      },
+      "once": "sameName",
+      "text": "移除目标单位的所有护盾与增益。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "4370d11b704b6b5a66c721e3f4cd9ba7b9be161b1f169d9686721be0b82ff77a"
   },
   {
     "name": "庇护",
@@ -1599,7 +3147,18 @@
         "path": "effect",
         "type": "immune"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "庇护",
+      "attr": "中立",
+      "type": "spell",
+      "effect": {
+        "type": "immune"
+      },
+      "once": "sameName",
+      "text": "目标单位本回合免疫伤害。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "d9705c40399539f2aecb4500179198708b9b7360327c57c4b8e4547992cc2276"
   },
   {
     "name": "复苏",
@@ -1616,7 +3175,19 @@
         "path": "effect",
         "type": "heal"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "复苏",
+      "attr": "中立",
+      "type": "spell",
+      "effect": {
+        "type": "heal",
+        "n": 8
+      },
+      "once": "sameName",
+      "text": "回复你的核心 8 点生命。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "9317fe8b0813a351558ca35e1d4e4276167e32a72ea3aa8bc59e657d5e06dec7"
   },
   {
     "name": "回天",
@@ -1633,7 +3204,19 @@
         "path": "effect",
         "type": "heal"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "回天",
+      "attr": "中立",
+      "type": "spell",
+      "effect": {
+        "type": "heal",
+        "n": 12
+      },
+      "once": "sameName",
+      "text": "回复你的核心 12 点生命。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "5603baeed1253927efe8619709e90fc809074c39b712c3b912a039cddf51d545"
   },
   {
     "name": "湮灭",
@@ -1650,7 +3233,18 @@
         "path": "effect",
         "type": "destroyUnit"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "湮灭",
+      "attr": "中立",
+      "type": "spell",
+      "effect": {
+        "type": "destroyUnit"
+      },
+      "selfAttackLock": true,
+      "text": "消灭目标单位。如果你使用此卡，本回合你的单位就不能攻击。"
+    },
+    "sourceDigest": "f3f100e760a357e97c9c30a255a885670b2416daaa7d2d145db62b5500badde5"
   },
   {
     "name": "溯源",
@@ -1667,7 +3261,19 @@
         "path": "effect",
         "type": "graveRecover"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "溯源",
+      "attr": "中立",
+      "type": "spell",
+      "effect": {
+        "type": "graveRecover",
+        "n": 1
+      },
+      "once": "sameName",
+      "text": "从弃牌堆选 1 张牌移回手牌。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "cb7a9dbe4e896bbbc669f98bdda1c080f56dfaae20e1e9921a46f71de1ee03ec"
   },
   {
     "name": "兑换",
@@ -1683,7 +3289,18 @@
         "path": "effect",
         "type": "graveRecover"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "兑换",
+      "attr": "中立",
+      "type": "spell",
+      "effect": {
+        "type": "graveRecover",
+        "kind": "pulse"
+      },
+      "text": "从弃牌堆将 1 张脉冲移回手牌（由你选）。"
+    },
+    "sourceDigest": "9710ed91d6acf5292953970993b3ae86fcb06fd0b5ffefdc909a638fee1d858e"
   },
   {
     "name": "白泽",
@@ -1700,7 +3317,25 @@
         "path": "skill.effect",
         "type": "draw"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "白泽",
+      "attr": "中立",
+      "type": "unit",
+      "atk": 3,
+      "hp": 6,
+      "skill": {
+        "name": "通晓",
+        "oncePerTurn": true,
+        "effect": {
+          "type": "draw",
+          "n": 1
+        }
+      },
+      "once": "sameName",
+      "text": "通晓万物。技能「通晓」：抽 1 张牌（不耗 AP）。每回合，你只能使用 1 张同名卡。每回合，你只能发动此技能 1 次。"
+    },
+    "sourceDigest": "c23d047c5a593cdb34a3b6630bf2a383d5e78266011677b4c0703a874c4c181f"
   },
   {
     "name": "麒麟",
@@ -1722,7 +3357,28 @@
         "path": "summonCondition",
         "type": "noOtherOwnUnits"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "麒麟",
+      "attr": "中立",
+      "type": "unit",
+      "atk": 8,
+      "hp": 8,
+      "kw": [
+        "守护"
+      ],
+      "enter": [
+        {
+          "type": "heal",
+          "n": 3
+        }
+      ],
+      "summonCondition": {
+        "type": "noOtherOwnUnits"
+      },
+      "text": "仁兽麒麟，踏云而行。守护。进场：回复你的核心 3 点生命。你的场上必须没有其他单位，才能召唤此单位。"
+    },
+    "sourceDigest": "fac43baabeb3b183e073e2c901618dda099850498d612004cf5f02cf7263ed8c"
   },
   {
     "name": "镇岳",
@@ -1738,7 +3394,20 @@
         "path": "trap.effect",
         "type": "cancel"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "镇岳",
+      "attr": "中立",
+      "type": "trap",
+      "trap": {
+        "trigger": "attackCore",
+        "effect": {
+          "type": "cancel"
+        }
+      },
+      "text": "打出后盖放。如果对方单位攻击你的核心，你可以翻开并取消该次攻击。"
+    },
+    "sourceDigest": "bff3d01a350dea12337e30756e52eb550a5467017114415f11a377a68e3ee69e"
   },
   {
     "name": "化险",
@@ -1754,7 +3423,21 @@
         "path": "trap.effect",
         "type": "prevent"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "化险",
+      "attr": "中立",
+      "type": "trap",
+      "trap": {
+        "trigger": "coreDamaged",
+        "effect": {
+          "type": "prevent",
+          "n": 5
+        }
+      },
+      "text": "打出后盖放。如果你的核心受到伤害，你可以翻开并防止其中最多 5 点。"
+    },
+    "sourceDigest": "6689792a1652ef3a132805f447574ad4116915450b2cb8360a097ba332055957"
   },
   {
     "name": "藏锋",
@@ -1770,7 +3453,20 @@
         "path": "trap.effect",
         "type": "cancel"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "藏锋",
+      "attr": "中立",
+      "type": "trap",
+      "trap": {
+        "trigger": "attackUnit",
+        "effect": {
+          "type": "cancel"
+        }
+      },
+      "text": "打出后盖放。如果你的单位被攻击，你可以翻开并取消该次攻击。"
+    },
+    "sourceDigest": "75efc9bc0d75c47597add8b3622c303515b2b6e6dbba6620a70b59a671d7a8fb"
   },
   {
     "name": "招摇",
@@ -1786,7 +3482,20 @@
         "path": "trap.effect",
         "type": "cancelSpell"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "招摇",
+      "attr": "中立",
+      "type": "trap",
+      "trap": {
+        "trigger": "spellCast",
+        "effect": {
+          "type": "cancelSpell"
+        }
+      },
+      "text": "打出后盖放。如果对方使用脉冲，你可以翻开并使其无效。"
+    },
+    "sourceDigest": "964337a9507c0fbe16f8c29d5108bc1dc6d1bdf4383262b882d974cbc21245d8"
   },
   {
     "name": "寻苗",
@@ -1803,7 +3512,23 @@
         "path": "effect",
         "type": "search"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "寻苗",
+      "attr": "中立",
+      "type": "spell",
+      "effect": {
+        "type": "search",
+        "filter": {
+          "evoStage": 1,
+          "n": 1,
+          "to": "hand"
+        }
+      },
+      "once": "sameName",
+      "text": "从牌库检索 1 张一段进化单位加入手牌。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "682b498a0069d51ad6bc17ab302fe0efc8c5e67b061b74de000eaf642c4a24a5"
   },
   {
     "name": "寻果",
@@ -1820,7 +3545,23 @@
         "path": "effect",
         "type": "search"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "寻果",
+      "attr": "中立",
+      "type": "spell",
+      "effect": {
+        "type": "search",
+        "filter": {
+          "evoStageMin": 2,
+          "n": 1,
+          "to": "hand"
+        }
+      },
+      "once": "sameName",
+      "text": "从牌库检索 1 张二段以上进化单位加入手牌。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "0b868921266a0e7e6eb60e9680fe6c927016e84f9909a4600efb0429f5c5caea"
   },
   {
     "name": "军令",
@@ -1837,7 +3578,23 @@
         "path": "effect",
         "type": "search"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "军令",
+      "attr": "中立",
+      "type": "spell",
+      "effect": {
+        "type": "search",
+        "filter": {
+          "atkMin": 4,
+          "n": 1,
+          "to": "hand"
+        }
+      },
+      "once": "sameName",
+      "text": "从牌库检索 1 张攻击力 4 以上的单位加入手牌。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "220579aae875451e340927317d1ed6705a250ae334355ea8d28cd7d92d28dd7b"
   },
   {
     "name": "铁壁",
@@ -1854,7 +3611,23 @@
         "path": "effect",
         "type": "search"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "铁壁",
+      "attr": "中立",
+      "type": "spell",
+      "effect": {
+        "type": "search",
+        "filter": {
+          "hpMin": 6,
+          "n": 1,
+          "to": "hand"
+        }
+      },
+      "once": "sameName",
+      "text": "从牌库检索 1 张生命 6 以上的单位加入手牌。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "01a157849ec0a6de8048177d8591eee82aad431e6ce177b1400bdbf1b9a4b16f"
   },
   {
     "name": "破甲",
@@ -1871,7 +3644,23 @@
         "path": "effect",
         "type": "search"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "破甲",
+      "attr": "中立",
+      "type": "spell",
+      "effect": {
+        "type": "search",
+        "filter": {
+          "kw": "穿透",
+          "n": 1,
+          "to": "hand"
+        }
+      },
+      "once": "sameName",
+      "text": "从牌库检索 1 张带穿透的单位加入手牌。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "68cfe555a113545622bcfbd723f99a5a6c6ae7e0c74eaae8f7ca0e94675249ce"
   },
   {
     "name": "遗烬",
@@ -1888,7 +3677,23 @@
         "path": "effect",
         "type": "search"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "遗烬",
+      "attr": "中立",
+      "type": "spell",
+      "effect": {
+        "type": "search",
+        "filter": {
+          "kw": "遗蜕",
+          "n": 1,
+          "to": "hand"
+        }
+      },
+      "once": "sameName",
+      "text": "从牌库检索 1 张带遗蜕的单位加入手牌。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "1da31ec6f8154dd93dacdef99c95f2aa1d2e9f6e57b65aecc96e2904104d4094"
   },
   {
     "name": "壁垒",
@@ -1905,7 +3710,23 @@
         "path": "effect",
         "type": "search"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "壁垒",
+      "attr": "中立",
+      "type": "spell",
+      "effect": {
+        "type": "search",
+        "filter": {
+          "kw": "守护",
+          "n": 1,
+          "to": "hand"
+        }
+      },
+      "once": "sameName",
+      "text": "从牌库检索 1 张带守护的单位加入手牌。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "4f19614132e670bfc122759441f06941b57c387732796cc15936ddf561eba067"
   },
   {
     "name": "流转",
@@ -1925,7 +3746,24 @@
         "path": "effect.1",
         "type": "draw"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "流转",
+      "attr": "中立",
+      "type": "spell",
+      "effect": [
+        {
+          "type": "discard",
+          "n": 1
+        },
+        {
+          "type": "draw",
+          "n": 1
+        }
+      ],
+      "text": "弃 1 张手牌：抽 1 张牌。"
+    },
+    "sourceDigest": "ec78c79ef38f3d15b622babbec7e0738e285cc60ec2a90b2c4f151a06bd0b0da"
   },
   {
     "name": "清仓",
@@ -1945,7 +3783,24 @@
         "path": "effect.1",
         "type": "draw"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "清仓",
+      "attr": "中立",
+      "type": "spell",
+      "effect": [
+        {
+          "type": "discard",
+          "n": 3
+        },
+        {
+          "type": "draw",
+          "n": 2
+        }
+      ],
+      "text": "弃 3 张手牌：抽 2 张牌。"
+    },
+    "sourceDigest": "5886f4521c7e05fc27fa87e37990127b8e0ae0e68f62280dd49d0b25e0962bb3"
   },
   {
     "name": "暗哨",
@@ -1961,7 +3816,21 @@
         "path": "trap.effect",
         "type": "draw"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "暗哨",
+      "attr": "中立",
+      "type": "trap",
+      "trap": {
+        "trigger": "enter",
+        "effect": {
+          "type": "draw",
+          "n": 1
+        }
+      },
+      "text": "打出后盖放。如果对方单位入场，你可以翻开并抽 1 张牌。"
+    },
+    "sourceDigest": "00623850cbe9de8ab9594d45b4e4a64eda8464421434e1197a9f34296b04897a"
   },
   {
     "name": "伏兵",
@@ -1977,7 +3846,21 @@
         "path": "trap.effect",
         "type": "draw"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "伏兵",
+      "attr": "中立",
+      "type": "trap",
+      "trap": {
+        "trigger": "attackCore",
+        "effect": {
+          "type": "draw",
+          "n": 2
+        }
+      },
+      "text": "打出后盖放。如果对方单位攻击你的核心，你可以翻开并抽 2 张牌。"
+    },
+    "sourceDigest": "5ce8e404dd0fe29ce2c97faae9407e2065959d76843170f5ddb7802624b536a6"
   },
   {
     "name": "了断",
@@ -2001,7 +3884,31 @@
         "path": "effect.2",
         "type": "condDraw"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "了断",
+      "attr": "中立",
+      "type": "spell",
+      "effect": [
+        {
+          "type": "discard",
+          "n": 1
+        },
+        {
+          "type": "draw",
+          "n": 2
+        },
+        {
+          "type": "condDraw",
+          "n": 1,
+          "cond": {
+            "discardHas": "unit"
+          }
+        }
+      ],
+      "text": "弃 1 张手牌：抽 2 张牌。如果弃掉的是单位，就再抽 1 张。"
+    },
+    "sourceDigest": "ad440316fa12b21980eefb097f3c78bc71beb556f8aa20e62800ce6c5eef7667"
   },
   {
     "name": "重筮",
@@ -2022,7 +3929,24 @@
         "path": "effect.1",
         "type": "draw"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "重筮",
+      "attr": "中立",
+      "type": "spell",
+      "once": "sameName",
+      "effect": [
+        {
+          "type": "discardHand"
+        },
+        {
+          "type": "draw",
+          "n": 4
+        }
+      ],
+      "text": "弃掉你的全部手牌，抽 4 张牌。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "678559a5fce1144650db70d727c75c670517c5e8d53a61ce1853fe654ef41e72"
   },
   {
     "name": "搏命",
@@ -2042,7 +3966,23 @@
         "path": "effect.1",
         "type": "draw"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "搏命",
+      "attr": "中立",
+      "type": "spell",
+      "effect": [
+        {
+          "type": "payLifeHalf"
+        },
+        {
+          "type": "draw",
+          "n": 5
+        }
+      ],
+      "text": "支付你一半的核心生命：抽 5 张牌。"
+    },
+    "sourceDigest": "07b818572ed7727a2eb71054841a3b162e8dc6585dbc9dde3f8887528bb597cd"
   },
   {
     "name": "降临",
@@ -2058,7 +3998,20 @@
         "path": "effect",
         "type": "summonFromDeck"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "降临",
+      "attr": "青龙",
+      "type": "ace",
+      "effect": {
+        "type": "summonFromDeck",
+        "n": 1,
+        "ignoreCondition": true,
+        "canAttack": true
+      },
+      "text": "从你的卡组选 1 个单位，置于你的场上。无视其召唤条件。该单位本回合可以攻击。"
+    },
+    "sourceDigest": "16191f2797f4e2d33c58670b65d77bda8888d94cd820bef35ef2b134e0bdf41c"
   },
   {
     "name": "夺魂",
@@ -2074,7 +4027,19 @@
         "path": "effect",
         "type": "stealControl"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "夺魂",
+      "attr": "玄武",
+      "type": "ace",
+      "effect": {
+        "type": "stealControl",
+        "n": 1,
+        "dur": "turnEnd"
+      },
+      "text": "夺取对手 1 个单位的控制权，直到回合结束。"
+    },
+    "sourceDigest": "bbf7f905542cd94931034e885036b864ea588bd1b9ff42f1722fd90e9d861339"
   },
   {
     "name": "回魂",
@@ -2090,7 +4055,20 @@
         "path": "effect",
         "type": "revive"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "回魂",
+      "attr": "玄武",
+      "type": "ace",
+      "effect": {
+        "type": "revive",
+        "n": 2,
+        "ignoreCondition": true,
+        "canAttack": true
+      },
+      "text": "从你的弃牌区选至多 2 个单位，无视召唤条件，置于你的场上。这些单位本回合可以攻击。"
+    },
+    "sourceDigest": "f122897c83501c5d7d6fd09dfc4e6248fa466157c79dc2445d638a7f1385de28"
   },
   {
     "name": "泉涌",
@@ -2106,7 +4084,17 @@
         "path": "effect",
         "type": "chainDraw"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "泉涌",
+      "attr": "中立",
+      "type": "ace",
+      "effect": {
+        "type": "chainDraw"
+      },
+      "text": "本回合，你每使用 1 张牌，就抽 1 张牌。"
+    },
+    "sourceDigest": "35b4dd46582fb4749ceaf93358d729f79d51feb3b016860d55a8be5d97922a83"
   },
   {
     "name": "输川",
@@ -2122,7 +4110,24 @@
         "path": "skill.effect",
         "type": "bcShuChuan"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "输川",
+      "attr": "百川",
+      "type": "unit",
+      "atk": 2,
+      "hp": 3,
+      "skill": {
+        "name": "输川",
+        "effect": {
+          "type": "bcShuChuan",
+          "n": 3,
+          "draw": 2
+        }
+      },
+      "text": "这个区域在场上占一格，正面朝上放置卡牌，双方公开。技能「输川」：从你的卡组弃 3 张牌，抽 2 张牌。抽到的这两张牌必须立即打出；如果能立即打出，就结算其效果并将它置于冰泉；如果不能立即打出，就直接置于墓地，不触发其效果。"
+    },
+    "sourceDigest": "0b839143edd8d5ff17df61cf25757097b86bc969b5ca09ecc94cc29937426376"
   },
   {
     "name": "引流",
@@ -2142,7 +4147,29 @@
         "path": "skill.effect.1",
         "type": "bcDeckToGrave"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "引流",
+      "attr": "百川",
+      "type": "unit",
+      "atk": 2,
+      "hp": 4,
+      "skill": {
+        "name": "引流",
+        "effect": [
+          {
+            "type": "bcGraveToIce",
+            "n": 1
+          },
+          {
+            "type": "bcDeckToGrave",
+            "n": 2
+          }
+        ]
+      },
+      "text": "这个区域在场上占一格，正面朝上放置卡牌，双方公开。技能「引流」：从你的弃牌区选 1 张牌置于冰泉；从你的卡组弃 2 张牌。"
+    },
+    "sourceDigest": "c84008519ef8fbc241f6aee818b64120fb9128c684526494eebeb03fe8238b81"
   },
   {
     "name": "承波",
@@ -2162,7 +4189,32 @@
         "path": "skill.effect.1",
         "type": "bcHandToIce"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "承波",
+      "attr": "百川",
+      "type": "unit",
+      "atk": 2,
+      "hp": 3,
+      "skill": {
+        "name": "承波",
+        "effect": [
+          {
+            "type": "draw",
+            "n": 1
+          },
+          {
+            "type": "bcHandToIce",
+            "n": 1,
+            "filter": {
+              "kind": "unitOrPulse"
+            }
+          }
+        ]
+      },
+      "text": "这个区域在场上占一格，正面朝上放置卡牌，双方公开。技能「承波」：抽 1 张牌；将 1 张手牌（脉冲或锚点，不含王牌）置于冰泉。"
+    },
+    "sourceDigest": "b8b5859e9b71953ed1cc9a7c83262b8ccbf3f093a18810b858be1bbd524f89a3"
   },
   {
     "name": "蓄塘",
@@ -2187,7 +4239,37 @@
         "path": "onEvent.effect",
         "type": "bcDeadToIce"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "蓄塘",
+      "attr": "百川",
+      "type": "unit",
+      "atk": 1,
+      "hp": 4,
+      "skill": {
+        "name": "蓄塘",
+        "effect": [
+          {
+            "type": "bcDeckToIce",
+            "n": 1
+          },
+          {
+            "type": "draw",
+            "n": 1
+          }
+        ]
+      },
+      "onEvent": {
+        "trigger": "unitDeath",
+        "side": "own",
+        "effect": {
+          "type": "bcDeadToIce",
+          "draw": 1
+        }
+      },
+      "text": "这个区域在场上占一格，正面朝上放置卡牌，双方公开。技能「蓄塘」：从你的卡组将 1 张牌置于冰泉，抽 1 张牌。每当你的其他单位被消灭，将那张牌置于冰泉，并抽 1 张牌（不在你自己的回合也能触发）。"
+    },
+    "sourceDigest": "8c0a056ff9e6734c65f36a2c79f79ce67031b1b36a42e5a2280654403e97b196"
   },
   {
     "name": "探珠",
@@ -2206,7 +4288,31 @@
         "path": "skill.effect",
         "type": "bcIceDrawPick"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "探珠",
+      "attr": "百川",
+      "type": "unit",
+      "atk": 5,
+      "hp": 6,
+      "kw": [
+        "进化"
+      ],
+      "evolveFrom": [
+        "输川",
+        "蓄塘"
+      ],
+      "evoStage": 1,
+      "skill": {
+        "name": "探珠",
+        "effect": {
+          "type": "bcIceDrawPick",
+          "n": 3
+        }
+      },
+      "text": "这个区域在场上占一格，正面朝上放置卡牌，双方公开。这个锚点必须由 输川 或 蓄塘 进化才能召唤。技能「探珠」：从冰泉内抽 3 张牌，选择其中的 1 张打出，剩余 2 张置于墓地；如果选中的这张牌无法打出，就将它返回冰泉。"
+    },
+    "sourceDigest": "454027383ec0a31977af2514455cfb44bbd137cd2f90cca3ae08ed67e4a7f381"
   },
   {
     "name": "回潮",
@@ -2225,7 +4331,32 @@
         "path": "skill.effect",
         "type": "bcIceToDeck"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "回潮",
+      "attr": "百川",
+      "type": "unit",
+      "atk": 4,
+      "hp": 8,
+      "kw": [
+        "守护",
+        "进化"
+      ],
+      "evolveFrom": [
+        "输川",
+        "引流"
+      ],
+      "evoStage": 1,
+      "skill": {
+        "name": "回潮",
+        "effect": {
+          "type": "bcIceToDeck",
+          "draw": 2
+        }
+      },
+      "text": "这个区域在场上占一格，正面朝上放置卡牌，双方公开。守护。这个锚点必须由 输川 或 引流 进化才能召唤。技能「回潮」：将冰泉内的所有牌洗回你的卡组，抽 2 张牌。"
+    },
+    "sourceDigest": "a5d15a617d58a49c90793bb08fe750b1acee2ef85b686a13b14fc0f6194617ec"
   },
   {
     "name": "择卷",
@@ -2244,7 +4375,30 @@
         "path": "skill.effect",
         "type": "bcIcePulse"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "择卷",
+      "attr": "百川",
+      "type": "unit",
+      "atk": 6,
+      "hp": 6,
+      "kw": [
+        "进化"
+      ],
+      "evolveFrom": [
+        "引流",
+        "承波"
+      ],
+      "evoStage": 1,
+      "skill": {
+        "name": "择卷",
+        "effect": {
+          "type": "bcIcePulse"
+        }
+      },
+      "text": "这个区域在场上占一格，正面朝上放置卡牌，双方公开。这个锚点必须由 引流 或 承波 进化才能召唤。技能「择卷」：从冰泉选 1 张脉冲打出，之后将其置于墓地。"
+    },
+    "sourceDigest": "ad7e06b3f5bffa05c8f4884c9e54bbdc15abb90366ce279c00487667c9e86188"
   },
   {
     "name": "筑堤",
@@ -2263,7 +4417,34 @@
         "path": "skill.effect",
         "type": "bcIceBuff"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "筑堤",
+      "attr": "百川",
+      "type": "unit",
+      "atk": 3,
+      "hp": 9,
+      "kw": [
+        "守护",
+        "进化"
+      ],
+      "evolveFrom": [
+        "承波",
+        "蓄塘"
+      ],
+      "evoStage": 1,
+      "skill": {
+        "name": "筑堤",
+        "effect": {
+          "type": "bcIceBuff",
+          "per": 3,
+          "atk": 2,
+          "hp": 2
+        }
+      },
+      "text": "这个区域在场上占一格，正面朝上放置卡牌，双方公开。守护。这个锚点必须由 承波 或 蓄塘 进化才能召唤。技能「筑堤」：直到回合结束，只要冰泉每有 3 张牌，此单位就获得 +2/+2。"
+    },
+    "sourceDigest": "4f6a87ca8b933f1cb0ae677eb80a1aa23e2845a0526b5bd9f0d7d3483f980c2c"
   },
   {
     "name": "百川·东到海",
@@ -2291,7 +4472,52 @@
         "path": "divine.mech",
         "type": "bcSwap"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "百川·东到海",
+      "attr": "百川",
+      "type": "unit",
+      "atk": 6,
+      "hp": 10,
+      "kw": [
+        "进化"
+      ],
+      "evolveFrom": [
+        "探珠",
+        "回潮",
+        "择卷",
+        "筑堤"
+      ],
+      "evoStage": 2,
+      "enter": [
+        {
+          "type": "search",
+          "filter": {
+            "kind": "pulse",
+            "attr": "百川",
+            "n": 1,
+            "to": "hand"
+          }
+        },
+        {
+          "type": "bcIceCash",
+          "per": 3,
+          "cap": 3
+        }
+      ],
+      "divine": {
+        "name": "返照",
+        "need": 0,
+        "dur": 99,
+        "mech": {
+          "type": "bcSwap"
+        },
+        "effect": "将你的卡组与弃牌区洗匀后互换",
+        "divineType": "baichuan"
+      },
+      "text": "这个区域在场上占一格，正面朝上放置卡牌，双方公开。这个锚点必须由 探珠 或 回潮 或 择卷 或 筑堤 进化才能召唤。登场：检索 1 张百川脉冲加入手牌；并将冰泉中的牌按每 3 张抽 1 张加入手牌（最多 3 张）。神威「返照」：不耗 AP，每局限一次，只能在自己的回合发动：将你的卡组与弃牌区洗匀后互换。（旗舰）"
+    },
+    "sourceDigest": "943614be439374c9aa82940f8f1ba39381375fbd30811b421aee13d4ff3ee517"
   },
   {
     "name": "归根",
@@ -2307,7 +4533,17 @@
         "path": "effect",
         "type": "bcBounceAll"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "归根",
+      "attr": "百川",
+      "type": "ace",
+      "effect": {
+        "type": "bcBounceAll"
+      },
+      "text": "对面的所有锚点回手牌。"
+    },
+    "sourceDigest": "d984b70028f40559fa7d5134e57a5ab26b75549cfed9cd476b6b9ca255fffbae"
   },
   {
     "name": "汇流",
@@ -2327,7 +4563,34 @@
         "path": "effect.1",
         "type": "search"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "汇流",
+      "attr": "百川",
+      "type": "spell",
+      "effect": [
+        {
+          "type": "bcHandToDeck",
+          "n": 1
+        },
+        {
+          "type": "search",
+          "noTier": true,
+          "filter": {
+            "names": [
+              "输川",
+              "引流",
+              "承波",
+              "蓄塘"
+            ],
+            "n": 1,
+            "to": "hand"
+          }
+        }
+      ],
+      "text": "将 1 张手牌洗回卡组：从你的卡组将 1 张底座加入手牌。"
+    },
+    "sourceDigest": "54ef0762a41f65b3d518857b5049ebe1e6afbb913c650eef725a374fda10513d"
   },
   {
     "name": "归源",
@@ -2344,6 +4607,28 @@
         "path": "effect",
         "type": "search"
       }
-    ]
+    ],
+    "declaration": {
+      "name": "归源",
+      "attr": "百川",
+      "type": "spell",
+      "once": "sameName",
+      "effect": {
+        "type": "search",
+        "noTier": true,
+        "filter": {
+          "names": [
+            "输川",
+            "引流",
+            "承波",
+            "蓄塘"
+          ],
+          "n": 1,
+          "to": "hand"
+        }
+      },
+      "text": "从你的卡组检索 1 张底座加入手牌。每回合，你只能使用 1 张同名卡。"
+    },
+    "sourceDigest": "22f7706d936a296a22832368f872d5f0b15490d90d9055e5dd304fd872a1a7b8"
   }
 ]

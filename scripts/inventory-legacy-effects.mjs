@@ -50,6 +50,7 @@ function sourceSteps(card) {
   for (const [key, value] of Object.entries(card)) if (!ignored.has(key)) visit(value, key)
   return steps
 }
+const digest = data => createHash('sha256').update(data).digest('hex')
 const out = [
   '# T045 旧版卡牌声明清查（未完成迁移）', '',
   '本清查仅定位两份旧版页面的声明，并非新规则定义、稳定 ID 或牌面规则核验。',
@@ -66,6 +67,7 @@ output('specs/001-offline-game-refactor/legacy-effect-inventory.md', out.join('\
 output('src/deck-catalog/legacy-card-sources.json', JSON.stringify(two.map(({ card, line }, i) => ({
   name: card.name, line2d: line, line3d: three[i].line, faceLine: facesByName.get(card.name).line, faceText: card.text,
   ruleFields: Object.keys(card).filter(key => !ignored.has(key)), sourceSteps: sourceSteps(card),
+  declaration: card, sourceDigest: digest(JSON.stringify(card)),
 })), null, 2) + '\n')
-output('src/deck-catalog/legacy-source-hashes.json', JSON.stringify(Object.fromEntries([...sources, facesPath].map(path => [path, createHash('sha256').update(readFileSync(path)).digest('hex')])), null, 2) + '\n')
+output('src/deck-catalog/legacy-source-hashes.json', JSON.stringify(Object.fromEntries([...sources, facesPath].map(path => [path, digest(readFileSync(path))])), null, 2) + '\n')
 console.log(`${two.length} matching declarations inventoried`)

@@ -1,7 +1,9 @@
 import type { OfficialEffect, OfficialTrigger } from '../match/official-state'
-import { OFFICIAL_RULES_VERSION } from '../match/official-state'
-import { getRuleCapabilities } from '../match/official-rules'
-import legacySources from './legacy-card-sources.json'
+import { validateInitialEffectAudits as validateAudits } from './initial-effect-audit'
+import type { EffectAudit } from './initial-effect-audit'
+import type { Card } from './catalog'
+
+export type { EffectAudit } from './initial-effect-audit'
 
 /** Source-traceable definitions under migration. This list is deliberately
  * incomplete and must not be treated as an initial release or a coverage gate. */
@@ -541,136 +543,35 @@ export const initialEffectDefinitions: readonly InitialEffectDefinition[] = [
     trigger: 'play', steps: [{ type: 'bounce-enemy-board' }],
   },
   {
-    cardId: 'initial:huiliu', legacyName: '汇流',
+    cardId: 'initial:baichuan-huiliu', legacyName: '汇流',
     source: 'quote/临界·模块化·2D版.html:702 effect',
     trigger: 'play', steps: [{ type: 'move-zone-cards', from: 'hand', to: 'deck', amount: 1, choose: true, nonAce: true, shuffle: true, requiredForFollowingSteps: true }, { type: 'search-deck', canPass: true, amount: 1, names: ['输川', '引流', '承波', '蓄塘'] }],
   },
 ]
 
-/** Each legacy rules-bearing field needs an explicit reviewed mapping. A field
- * mapped to an effect names the corresponding trigger; core mappings name the
- * existing versioned rule. Audits remain empty until reviewed end to end. */
-export interface EffectAudit {
-  readonly legacyName: string
-  readonly cardId: string
-  readonly approvedDefinitions?: readonly { readonly trigger: OfficialTrigger; readonly timing?: 'immediate' | 'after-action'; readonly steps: readonly OfficialEffect[] }[]
-  readonly fields: Readonly<Record<string, { readonly kind: 'effect' | 'core'; readonly reference: string }>>
-  /** Each legacy typed step maps to its own trigger:index[.childIndex...]:type in the new definition. */
-  readonly steps: Readonly<Record<string, string>>
-}
 const effectAudits: readonly EffectAudit[] = [
-  { legacyName: '断金', cardId: 'initial:duanjin', approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'damage-unit', target: 'enemy', amount: 8, pierce: true, requiresShield: true }] }],
+  { legacyName: '断金', cardId: 'initial:duanjin', sourceDigest: 'b8c0659bf87586149aef04e74d7a77e1410aedb84d42998578e33e28147e9fdf', approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'damage-unit', target: 'enemy', amount: 8, pierce: true, requiresShield: true }] }],
     fields: { effect: { kind: 'effect', reference: 'play:damage-unit' } }, steps: { effect: 'play:0:damage-unit' } },
-  { legacyName: '伏兵', cardId: 'initial:fubing', approvedDefinitions: [{ trigger: 'attack-core', steps: [{ type: 'draw', amount: 2 }] }],
+  { legacyName: '伏兵', cardId: 'initial:fubing', sourceDigest: '5ce8e404dd0fe29ce2c97faae9407e2065959d76843170f5ddb7802624b536a6', approvedDefinitions: [{ trigger: 'attack-core', steps: [{ type: 'draw', amount: 2 }] }],
     fields: { trap: { kind: 'effect', reference: 'attack-core:draw' } }, steps: { 'trap.effect': 'attack-core:0:draw' } },
-  { legacyName: '藏锋', cardId: 'initial:cangfeng', approvedDefinitions: [{ trigger: 'attack-unit', steps: [{ type: 'cancel-attack' }] }],
+  { legacyName: '藏锋', cardId: 'initial:cangfeng', sourceDigest: '75efc9bc0d75c47597add8b3622c303515b2b6e6dbba6620a70b59a671d7a8fb', approvedDefinitions: [{ trigger: 'attack-unit', steps: [{ type: 'cancel-attack' }] }],
     fields: { trap: { kind: 'effect', reference: 'attack-unit:cancel-attack' } }, steps: { 'trap.effect': 'attack-unit:0:cancel-attack' } },
-  { legacyName: '渊引', cardId: 'initial:yuanyin', approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'hand-cost', amount: 2, canPass: false, onSelect: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'unit', attr: '玄武' }] }] }],
-    fields: { effect: { kind: 'effect', reference: 'play:hand-cost' } }, steps: { 'effect.0': 'play:0:hand-cost', 'effect.1': 'play:0.0:search-deck' } },
-  { legacyName: '移栽', cardId: 'initial:yizai', approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'hand-cost', amount: 1, canPass: false, onSelect: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'unit', attr: '青龙' }] }] }],
-    fields: { effect: { kind: 'effect', reference: 'play:hand-cost' } }, steps: { 'effect.0': 'play:0:hand-cost', 'effect.1': 'play:0.0:search-deck' } },
-  { legacyName: '清仓', cardId: 'initial:qingcang', approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'hand-cost', amount: 3, canPass: false, onSelect: [{ type: 'draw', amount: 2 }] }] }],
+  { legacyName: '清仓', cardId: 'initial:qingcang', sourceDigest: '5886f4521c7e05fc27fa87e37990127b8e0ae0e68f62280dd49d0b25e0962bb3', approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'hand-cost', amount: 3, canPass: false, onSelect: [{ type: 'draw', amount: 2 }] }] }],
     fields: { effect: { kind: 'effect', reference: 'play:hand-cost' } }, steps: { 'effect.0': 'play:0:hand-cost', 'effect.1': 'play:0.0:draw' } },
-  { legacyName: '流转', cardId: 'initial:liuzhuan', approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'hand-cost', amount: 1, canPass: false, onSelect: [{ type: 'draw', amount: 1 }] }] }],
+  { legacyName: '流转', cardId: 'initial:liuzhuan', sourceDigest: 'ec78c79ef38f3d15b622babbec7e0738e285cc60ec2a90b2c4f151a06bd0b0da', approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'hand-cost', amount: 1, canPass: false, onSelect: [{ type: 'draw', amount: 1 }] }] }],
     fields: { effect: { kind: 'effect', reference: 'play:hand-cost' } }, steps: { 'effect.0': 'play:0:hand-cost', 'effect.1': 'play:0.0:draw' } },
-  { legacyName: '传讯', cardId: 'initial:chuanxun', approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'draw', amount: 1 }] }], fields: { effect: { kind: 'effect', reference: 'play:draw' } },
+  { legacyName: '传讯', cardId: 'initial:chuanxun', sourceDigest: 'f6e0a710193ace977cb3444f3e2752ddab19fb76a621515f62ef9309bb9f629e', approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'draw', amount: 1 }] }], fields: { effect: { kind: 'effect', reference: 'play:draw' } },
     steps: { effect: 'play:0:draw' } },
-  { legacyName: '离火', cardId: 'initial:lihuo', approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'damage-unit', amount: 5, target: 'enemy' }] }], fields: { effect: { kind: 'effect', reference: 'play:damage-unit' } },
+  { legacyName: '离火', cardId: 'initial:lihuo', sourceDigest: '73b15b3965dfb160e9a4762039bf768c853b650e7825d61dccdb6708aa9fb4bf', approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'damage-unit', amount: 5, target: 'enemy' }] }], fields: { effect: { kind: 'effect', reference: 'play:damage-unit' } },
     steps: { effect: 'play:0:damage-unit' } },
-  { legacyName: '星火', cardId: 'initial:xinghuo', approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'look-pick', canPass: true, top: 3 }] }], fields: { effect: { kind: 'effect', reference: 'play:look-pick' } },
-    steps: { 'effect.0': 'play:0:look-pick' } },
-  { legacyName: '蓄势', cardId: 'initial:xushi', approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'hand-cost', amount: 1, canPass: false, onSelect: [{ type: 'draw', amount: 2 }] }] }], fields: { effect: { kind: 'effect', reference: 'play:hand-cost' } },
+  { legacyName: '蓄势', cardId: 'initial:xushi', sourceDigest: 'e264524dfae6e78bc623c8346cf3251642025a315791ec354fe65423cc599ca3', approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'hand-cost', amount: 1, canPass: false, onSelect: [{ type: 'draw', amount: 2 }] }] }], fields: { effect: { kind: 'effect', reference: 'play:hand-cost' } },
     steps: { 'effect.0': 'play:0:hand-cost', 'effect.1': 'play:0.0:draw' } },
 ]
 
-/** Fail closed before a first release can consume this in-progress catalog.
- * The future release builder must call this before writing or packaging it. */
-export function validateInitialEffectAudits(audits: readonly EffectAudit[]): void {
-  const expected = new Map(legacySources.map(source => [source.name, source]))
-  const capabilities = getRuleCapabilities(OFFICIAL_RULES_VERSION)
-  if (!capabilities) throw new TypeError('Initial rules version is unavailable')
-  const triggers = new Set<string>(capabilities.triggers)
-  const effects = new Set<string>(capabilities.effects)
-  const namesById = new Map<string, string>()
-  const idsByName = new Map<string, string>()
-  const registrations = new Set<string>()
-  for (const definition of initialEffectDefinitions) {
-    if (!expected.has(definition.legacyName)) throw new TypeError(`Unknown legacy card: ${definition.legacyName}`)
-    const priorName = namesById.get(definition.cardId)
-    const priorId = idsByName.get(definition.legacyName)
-    if ((priorName && priorName !== definition.legacyName) || (priorId && priorId !== definition.cardId)) {
-      throw new TypeError(`Conflicting stable ID: ${definition.cardId}`)
-    }
-    const registration = `${definition.cardId}|${definition.trigger}`
-    if (registrations.has(registration)) throw new TypeError(`Duplicate effect registration: ${registration}`)
-    registrations.add(registration)
-    namesById.set(definition.cardId, definition.legacyName)
-    idsByName.set(definition.legacyName, definition.cardId)
-    if (!triggers.has(definition.trigger)) throw new TypeError(`Unknown trigger: ${definition.trigger}`)
-    const verifyStep = (step: OfficialEffect): void => {
-      if (!effects.has(step.type)) throw new TypeError(`Unimplemented effect: ${step.type}`)
-      if (step.type === 'hand-cost') step.onSelect.forEach(verifyStep)
-    }
-    definition.steps.forEach(verifyStep)
-  }
-  const audited = new Set<string>()
-  for (const audit of audits) {
-    const source = expected.get(audit.legacyName)
-    if (!source || audited.has(audit.legacyName) || !audit.cardId) throw new TypeError('Invalid initial effect audit coverage')
-    const previousName = namesById.get(audit.cardId)
-    const previousId = idsByName.get(audit.legacyName)
-    if ((previousName && previousName !== audit.legacyName) || (previousId && previousId !== audit.cardId)) {
-      throw new TypeError(`Conflicting stable ID: ${audit.cardId}`)
-    }
-    namesById.set(audit.cardId, audit.legacyName)
-    idsByName.set(audit.legacyName, audit.cardId)
-    const definitions = initialEffectDefinitions.filter(definition => definition.cardId === audit.cardId)
-      .map(({ trigger, timing, steps }) => ({ trigger, ...(timing === undefined ? {} : { timing }), steps }))
-    if (!audit.approvedDefinitions || JSON.stringify(definitions) !== JSON.stringify(audit.approvedDefinitions))
-      throw new TypeError(`Changed audited definition: ${audit.legacyName}`)
-    const fields = Object.keys(audit.fields)
-    if (fields.length !== source.ruleFields.length || source.ruleFields.some(field => !fields.includes(field))) {
-      throw new TypeError(`Unreviewed rules field: ${audit.legacyName}`)
-    }
-    for (const mapping of Object.values(audit.fields)) {
-      if (!mapping.reference) throw new TypeError(`Missing rule reference: ${audit.legacyName}`)
-      if (mapping.kind === 'core') {
-        // No core-field reference has yet completed the source-to-rule audit.
-        throw new TypeError(`Unverified core rule: ${mapping.reference}`)
-      }
-      if (mapping.kind !== 'effect') throw new TypeError(`Unknown rule mapping: ${audit.legacyName}`)
-      const [trigger, effectType] = mapping.reference.split(':')
-      if (!trigger || !effectType || !initialEffectDefinitions.some(definition =>
-        definition.cardId === audit.cardId && definition.trigger === trigger &&
-        definition.steps.some(step => step.type === effectType))) {
-        throw new TypeError(`Unimplemented effect mapping: ${audit.legacyName}`)
-      }
-    }
-    const requiredSteps = source.sourceSteps.map(step => step.path)
-    const mappedSteps = Object.keys(audit.steps)
-    if (mappedSteps.length !== requiredSteps.length || requiredSteps.some(path => !mappedSteps.includes(path))) {
-      throw new TypeError(`Unreviewed legacy step: ${audit.legacyName}`)
-    }
-    const usedSteps = new Set<string>()
-    for (const [path, reference] of Object.entries(audit.steps)) {
-      const [trigger, indexText, effectType, extra] = reference.split(':')
-      const validPath = /^(0|[1-9]\d*)(\.(0|[1-9]\d*))*$/.test(indexText ?? '')
-      const indexes = validPath ? indexText.split('.').map(Number) : []
-      const registration = initialEffectDefinitions.find(definition =>
-        definition.cardId === audit.cardId && definition.trigger === trigger)
-      let step = registration?.steps[indexes[0]]
-      for (const index of indexes.slice(1)) step = step?.type === 'hand-cost' ? step.onSelect[index] : undefined
-      if (!trigger || !effectType || extra !== undefined || !validPath || usedSteps.has(reference) || step?.type !== effectType) {
-        throw new TypeError(`Unimplemented legacy step: ${audit.legacyName}.${path}`)
-      }
-      usedSteps.add(reference)
-    }
-    audited.add(audit.legacyName)
-  }
-  const incomplete = [...expected.keys()].filter(name => !audited.has(name))
-  if (incomplete.length) throw new TypeError(`Initial effect migration incomplete: ${incomplete.length} cards`)
+export function validateInitialEffectAudits(audits: readonly EffectAudit[], cards?: readonly Card[], rulesVersion?: string): void {
+  validateAudits(audits, initialEffectDefinitions, cards, rulesVersion)
 }
 
-export function assertInitialEffectsReady(): void {
-  validateInitialEffectAudits(effectAudits)
+export function assertInitialEffectsReady(cards?: readonly Card[], rulesVersion?: string): void {
+  validateInitialEffectAudits(effectAudits, cards, rulesVersion)
 }
