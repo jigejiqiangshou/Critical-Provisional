@@ -1,8 +1,9 @@
 import { getRuleCapabilities, officialRules } from '../match/official-rules'
 import { officialCardData, OFFICIAL_RULES_VERSION } from '../match/official-state'
-import type { OfficialCardData, OfficialEffect } from '../match/official-state'
+import type { OfficialEffect } from '../match/official-state'
 import type { Card } from './catalog'
 import type { InitialEffectDefinition } from './effect-definitions'
+import { legacyAttributes, legacyCoreFields, resolveInitialEffectCoreFields, supportedLegacyKeywords } from './initial-effect-core-fields'
 import legacySources from './legacy-card-sources.json'
 
 type Definition = Pick<InitialEffectDefinition, 'trigger' | 'timing' | 'steps'>
@@ -37,7 +38,7 @@ const trapTriggers: Readonly<Record<string, string>> = {
   attackCore: 'attack-core', attackUnit: 'attack-unit', enter: 'enemy-enter',
   spellCast: 'enemy-spell', spellTarget: 'enemy-targeted-spell', attacking: 'enemy-attacking',
 }
-const entryPaths = ['effect', 'enter', 'deathrattle', 'skill.effect', 'trap.effect', 'passive']
+const entryPaths = ['effect', 'enter', 'deathrattle', 'skill.effect', 'trap.effect', 'passive', 'onEvent.effect']
 
 function record(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -69,7 +70,7 @@ function definitionPath(definition: InitialEffectDefinition, source: LegacySourc
 
 function verifyTrigger(definition: InitialEffectDefinition, path: string, source: LegacySource): void {
   const field = path.split('.')[0]
-  const trigger = definition.trigger
+  const trigger: string = definition.trigger
   const fixed: Readonly<Record<string, string>> = {
     effect: 'play', enter: 'enter', deathrattle: 'death', skill: 'skill',
   }
@@ -82,7 +83,11 @@ function verifyTrigger(definition: InitialEffectDefinition, path: string, source
   if (field === 'passive') {
     const passive = record(source.declaration.passive)?.type
     if (passive === 'bonusCore' && trigger === 'attack-core') return
-    if (passive === 'preStrike' && (trigger === 'attack-core' || trigger === 'attack-unit')) return
+    if (passive === 'preStrike' && trigger === 'attack-unit') return
+  }
+  if (field === 'onEvent') {
+    const event = record(source.declaration.onEvent)
+    if (event?.trigger === 'unitDeath' && event.side === 'own' && trigger === 'own-unit-died') return
   }
   throw new TypeError(`Unsupported source trigger: ${source.name}.${path} (${trigger})`)
 }
@@ -93,16 +98,15 @@ const positive: Parameter = value => integer(value) && (value as number) > 0
 const boolean: Parameter = value => typeof value === 'boolean'
 const oneOf = (...allowed: string[]): Parameter => value => typeof value === 'string' && allowed.includes(value)
 const target = oneOf('any', 'own', 'enemy')
-const attributes = ['朱雀', '玄武', '白虎', '青龙', '中立', '百川']
-const attr = oneOf(...attributes)
-const keywords = ['突袭', '隐匿', '护盾', '穿透', '守护', '进化', '遗蜕']
-const keyword = oneOf(...keywords)
+const attr = oneOf(...legacyAttributes)
+const keyword = oneOf(...supportedLegacyKeywords)
 const cardName: Parameter = value => typeof value === 'string' && sources.has(value)
 const names: Parameter = value => Array.isArray(value) && value.length > 0 &&
   value.every(cardName) && new Set(value).size === value.length
 
 const amount = { amount: positive }
 const targeted = { target }
+const zone = oneOf('deck', 'hand', 'discard', 'ice')
 const effectParameters: Readonly<Record<string, {
   readonly required: Readonly<Record<string, Parameter>>
   readonly optional?: Readonly<Record<string, Parameter>>
@@ -146,6 +150,15 @@ const effectParameters: Readonly<Record<string, {
   'pre-strike': { required: amount },
   'cancel-attack': { required: {} },
   'cancel-spell': { required: {} },
+  'move-zone-cards': {
+    required: { from: zone, to: zone, amount: value => positive(value) || value === 'all' },
+    optional: { choose: boolean, nonAce: boolean, shuffle: boolean, requiredForFollowingSteps: boolean },
+  },
+  'ice-play-pulse': { required: {} },
+  'ice-buff-source': { required: { per: positive, attack: positive, health: positive } },
+  'draw-per-ice': { required: { per: positive, cap: positive } },
+  'bounce-enemy-board': { required: {} },
+  'stow-dead-unit': { required: { draw: positive } },
 }
 
 function verifyParameters(
@@ -184,10 +197,12 @@ function verifySteps(definition: InitialEffectDefinition, path: string, effects:
       if (path === 'passive' && (prefix || !['pre-strike', 'bonus-core-attack'].includes(type))) {
         throw new TypeError(`Unsupported passive step: ${definition.legacyName}.${type}`)
       }
-      if ((type === 'pre-strike' && (path !== 'passive' || !['attack-core', 'attack-unit'].includes(trigger))) ||
+      if ((type === 'pre-strike' && (path !== 'passive' || trigger !== 'attack-unit')) ||
           (type === 'bonus-core-attack' && (path !== 'passive' || trigger !== 'attack-core')) ||
           (type === 'cancel-attack' && !['attack-core', 'attack-unit', 'enemy-attacking'].includes(trigger)) ||
-          (type === 'cancel-spell' && !['enemy-spell', 'enemy-targeted-spell'].includes(trigger))) {
+          (type === 'cancel-spell' && !['enemy-spell', 'enemy-targeted-spell'].includes(trigger)) ||
+          (type === 'stow-dead-unit' && trigger !== 'own-unit-died') ||
+          (type === 'move-zone-cards' && parameters.from === parameters.to)) {
         throw new TypeError(`Unsupported effect context: ${definition.legacyName}.${type}`)
       }
       const stepIndex = `${prefix}${index}`
@@ -199,63 +214,18 @@ function verifySteps(definition: InitialEffectDefinition, path: string, effects:
   return steps
 }
 
-const coreFields = new Set(['kw', 'shield', 'evolveFrom', 'evoStage', 'summonCondition', 'once'])
-
-function expectedCoreField(
-  field: string, source: LegacySource, idsByName: ReadonlyMap<string, string>, registrations: readonly Registration[],
-): unknown {
-  const value = source.declaration[field]
-  switch (field) {
-    case 'evolveFrom': {
-      const legacyNames = Array.isArray(value) ? value : [value]
-      const ids = legacyNames.map((name: string) => idsByName.get(name))
-      if (ids.every(id => id !== undefined)) return ids
-      break
-    }
-    case 'kw':
-      if (Array.isArray(value) && value.length > 0 && value.every(word => keyword(word)) &&
-          (!value.includes('进化') || source.ruleFields.includes('evolveFrom')) &&
-          (!value.includes('护盾') || source.ruleFields.includes('shield')) &&
-          (!value.includes('遗蜕') || registrations.some(row => row.definition.trigger === 'death'))) return value
-      break
-    case 'shield':
-    case 'evoStage':
-      if (positive(value)) return value
-      break
-    case 'once':
-      if (value === 'sameName') return true
-      break
-    case 'summonCondition': {
-      const conditions: Readonly<Record<string, Readonly<Record<string, Parameter>>>> = {
-        ownUnits: { attr, n: positive },
-        ownUnitName: { name: cardName, n: positive },
-        ownGrave: { n: positive },
-        coreHpAtMost: { n: positive },
-        noOtherOwnUnits: {},
-        lifeBehind: {},
-      }
-      const condition = record(value)
-      if (!condition) break
-      const { type, ...parameters } = condition
-      if (typeof type === 'string' && Object.hasOwn(conditions, type) &&
-        verifyParameters(parameters, conditions[type], {})) return value
-      break
-    }
-  }
-  throw new TypeError(`Unsupported core rule: ${source.name}.${field}`)
-}
-
-const cardRuntimeFields = {
-  kw: 'keywords', shield: 'shield', evolveFrom: 'evolveFrom', evoStage: 'evoStage',
-  summonCondition: 'summonCondition', once: 'oncePerTurn',
-} as const satisfies Record<string, keyof OfficialCardData>
+const coreFields = new Set(Object.keys(legacyCoreFields))
 
 const legacyStepTypes: Readonly<Record<string, readonly string[]>> = {
   aoe: ['damage-all-enemies'], aoePierce: ['damage-all-enemies'],
+  bcGraveToIce: ['move-zone-cards'], bcDeckToGrave: ['move-zone-cards'], bcHandToIce: ['move-zone-cards'],
+  bcDeckToIce: ['move-zone-cards'], bcIceToDeck: ['move-zone-cards', 'draw'], bcHandToDeck: ['move-zone-cards'],
+  bcIcePulse: ['ice-play-pulse'], bcIceBuff: ['ice-buff-source'], bcIceCash: ['draw-per-ice'],
+  bcBounceAll: ['bounce-enemy-board'], bcDeadToIce: ['stow-dead-unit'],
   bcIceDrawPick: ['ice-draw-pick'], bonusCore: ['bonus-core-attack'],
   buffUnit: ['buff-unit'], cancel: ['cancel-attack'], cancelSpell: ['cancel-spell'],
   condBuff: ['buff-if-discarded-attribute'], condDraw: ['draw-if-discarded-unit'],
-  deathAtkBuff: ['register-death-attack-bonus'], destroyUnit: ['destroy-unit'],
+  deathAtkBuff: ['register-death-attack-bonus'], deathDiscardDraw: ['hand-cost', 'draw'], destroyUnit: ['destroy-unit'],
   discard: ['discard-hand', 'hand-cost'], discardHand: ['discard-all-hand'], dispel: ['dispel-unit'],
   draw: ['draw'], drawByPool: ['draw-by-deck-total'], drawIfKill: ['draw-if-killed'],
   graveRecover: ['recover-discard'], heal: ['heal-core'], healShieldCore: ['heal-core', 'shield-core'],
@@ -281,6 +251,10 @@ function verifyStepOrigin(source: LegacySource, path: string, step: OfficialEffe
   if (typeof type !== 'string' || !Object.hasOwn(legacyStepTypes, type) ||
       !legacyStepTypes[type].includes(step.type)) return false
   if (type === 'payLifeHalf') return step.type === 'pay-life' && step.amount === 'half'
+  if (type === 'deathDiscardDraw') {
+    if (step.type === 'hand-cost') return step.amount === legacy?.discard && step.canPass === legacy?.optional
+    if (step.type === 'draw') return step.amount === legacy?.draw
+  }
   if (typeof legacy?.n === 'number' && 'amount' in step) return step.amount === legacy.n
   return true
 }
@@ -290,23 +264,18 @@ function verifyCard(
   registrations: readonly Registration[], idsByName: ReadonlyMap<string, string>,
 ): void {
   const data = officialCardData(card)
-  const { type, attr, atk, hp, divine } = source.declaration
+  const { type, divine } = source.declaration
   if (card.name !== source.name || card.kind !== type || card.flagship !== !!divine ||
-      !sameValue(data.attr, attr) || !sameValue(data.attack, atk) || !sameValue(data.health, hp) ||
       !sameValue(data.effects ?? [], definitions)) {
     throw new TypeError(`Release card differs from its audited definition: ${source.name}`)
   }
-  for (const [field, key] of Object.entries(cardRuntimeFields)) {
-    const expected = source.ruleFields.includes(field) ? expectedCoreField(field, source, idsByName, registrations) : undefined
-    if (!sameValue(data[key], expected)) throw new TypeError(`Unverified core rule parameters: ${source.name}.${field}`)
+  const core = resolveInitialEffectCoreFields(source.declaration, name => idsByName.get(name),
+    registrations.some(row => row.definition.trigger === 'death'))
+  for (const field of [...Object.values(legacyCoreFields), 'attr', 'attack', 'health', 'skill'] as const) {
+    if (!sameValue(data[field], core[field])) {
+      throw new TypeError(`Unverified core rule parameters: ${source.name}.${field}`)
+    }
   }
-  const skill = record(source.declaration.skill)
-  const expectedSkill = skill && {
-    id: skill.name,
-    ...(skill.oncePerTurn === undefined ? {} : { oncePerTurn: skill.oncePerTurn }),
-    ...(skill.lock === undefined ? {} : { lock: skill.lock }),
-  }
-  if (!sameValue(data.skill, expectedSkill)) throw new TypeError(`Unverified skill parameters: ${source.name}`)
 }
 
 function verifyCoverage(audit: EffectAudit, source: LegacySource, registrations: readonly Registration[]) {
@@ -337,7 +306,7 @@ function verifyCoverage(audit: EffectAudit, source: LegacySource, registrations:
     const supplemental = field === 'fieldLock' ? 'lock-field' : field === 'selfAttackLock' ? 'lock-own-attacks' : null
     const [trigger, type, extra] = mapping.reference.split(':')
     const match = registrations.find(row => row.definition.trigger === trigger &&
-      (field === row.path.split('.')[0] || supplemental && row.path.split('.')[0] === 'effect') &&
+      (field === row.path.split('.')[0] || supplemental && ['effect', 'skill'].includes(row.path.split('.')[0])) &&
       row.definition.steps.some(step => step.type === type))
     if (!match || extra !== undefined) throw new TypeError(`Unimplemented effect mapping: ${source.name}.${field}`)
     if (supplemental) {
@@ -355,7 +324,7 @@ function verifyCoverage(audit: EffectAudit, source: LegacySource, registrations:
   }
 }
 
-/** Validate the effect inventory against the exact version and cards consumed by the release builder. */
+/** Validate migration metadata and optionally check the concrete release cards. */
 export function validateInitialEffectAudits(
   audits: readonly EffectAudit[],
   definitions: readonly InitialEffectDefinition[],
@@ -417,12 +386,11 @@ export function validateInitialEffectAudits(
     verifyCoverage(audit, source, rows)
     if (audit.sourceDigest !== source.sourceDigest) throw new TypeError(`Changed audited legacy declaration: ${source.name}`)
     const card = cardsById.get(audit.cardId)
+    if (cards !== undefined && !card) throw new TypeError(`Missing release card: ${source.name}`)
     if (card) verifyCard(card, source, approved, rows, idsByName)
-    else if (source.ruleFields.some(field => field === 'skill' || coreFields.has(field))) {
-      throw new TypeError(`Unverified core rule data: ${source.name}`)
-    }
+    else resolveInitialEffectCoreFields(source.declaration, name => idsByName.get(name),
+      rows.some(row => row.definition.trigger === 'death'))
   }
   const incomplete = sources.size - audited.size
   if (incomplete) throw new TypeError(`Initial effect migration incomplete: ${incomplete} cards`)
-  if (cardsById.size !== sources.size) throw new TypeError('Initial release cards are required for final effect verification')
 }
