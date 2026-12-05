@@ -673,4 +673,166 @@ export const supportedEffectAudits: readonly EffectAudit[] = [
     fields: { effect: { kind: 'effect', reference: 'play:hand-cost' }, once: { kind: 'core', reference: 'once' } },
     steps: { 'effect.0': 'play:0:hand-cost', 'effect.1': 'play:0.0:draw-by-deck-total' },
   },
+  {
+    // The player may decline the private search.
+    legacyName: '征召',
+    cardId: 'initial:zhengzhao',
+    sourceDigest: '783d4f605ef1988901265b5136b61bb81fccaac5850ab96d73c61f0df7ab69fc',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'unit', attr: '朱雀' }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:search-deck' }, once: { kind: 'core', reference: 'once' } },
+    steps: { effect: 'play:0:search-deck' },
+  },
+  {
+    // The player may decline the private search.
+    legacyName: '玄召',
+    cardId: 'initial:xuanzhao',
+    sourceDigest: '95618f77c04bc9bd1a0d96bdbd796549638c6b779fe3282b594050b0688b5698',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'unit', attr: '玄武' }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:search-deck' }, once: { kind: 'core', reference: 'once' } },
+    steps: { effect: 'play:0:search-deck' },
+  },
+  {
+    // The player may decline the private search.
+    legacyName: '虎贲',
+    cardId: 'initial:huben',
+    sourceDigest: '520d0e0c8a272068b04798c78d4e605e46f04cd2b8a1cb0095eaee00fd3e898e',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'unit', attr: '白虎' }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:search-deck' }, once: { kind: 'core', reference: 'once' } },
+    steps: { effect: 'play:0:search-deck' },
+  },
+  {
+    // The player may decline the private search.
+    legacyName: '雨露',
+    cardId: 'initial:yulu',
+    sourceDigest: 'c9ae83069a4607a948274e64ed86d1ac335a6f2efa8875aff6bd1b1c4f6882bd',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'unit', attr: '青龙' }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:search-deck' }, once: { kind: 'core', reference: 'once' } },
+    steps: { effect: 'play:0:search-deck' },
+  },
+  {
+    // The player may decline the private search.
+    legacyName: '引路',
+    cardId: 'initial:yinlu',
+    sourceDigest: '67ff38d48b7034b628110b8092a40e97b5c88c320d2b5e646eabc3715597b186',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'spell' }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:search-deck' }, once: { kind: 'core', reference: 'once' } },
+    steps: { effect: 'play:0:search-deck' },
+  },
+  {
+    // The player may decline the private search.
+    legacyName: '寻苗',
+    cardId: 'initial:xunmiao',
+    sourceDigest: '682b498a0069d51ad6bc17ab302fe0efc8c5e67b061b74de000eaf642c4a24a5',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'search-deck', canPass: true, amount: 1, evoStage: 1 }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:search-deck' }, once: { kind: 'core', reference: 'once' } },
+    steps: { effect: 'play:0:search-deck' },
+  },
+  {
+    // The player may decline the private search.
+    legacyName: '寻果',
+    cardId: 'initial:xunguo',
+    sourceDigest: '0b868921266a0e7e6eb60e9680fe6c927016e84f9909a4600efb0429f5c5caea',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'search-deck', canPass: true, amount: 1, evoStageMin: 2 }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:search-deck' }, once: { kind: 'core', reference: 'once' } },
+    steps: { effect: 'play:0:search-deck' },
+  },
+  {
+    // The player may decline the private search.
+    legacyName: '军令',
+    cardId: 'initial:junling',
+    sourceDigest: '220579aae875451e340927317d1ed6705a250ae334355ea8d28cd7d92d28dd7b',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'search-deck', canPass: true, amount: 1, attackMin: 4 }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:search-deck' }, once: { kind: 'core', reference: 'once' } },
+    steps: { effect: 'play:0:search-deck' },
+  },
+  {
+    // The player may decline the private search.
+    legacyName: '铁壁',
+    cardId: 'initial:tiebi',
+    sourceDigest: '01a157849ec0a6de8048177d8591eee82aad431e6ce177b1400bdbf1b9a4b16f',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'search-deck', canPass: true, amount: 1, healthMin: 6 }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:search-deck' }, once: { kind: 'core', reference: 'once' } },
+    steps: { effect: 'play:0:search-deck' },
+  },
+  {
+    // The player may decline the private search.
+    legacyName: '破甲',
+    cardId: 'initial:pojia',
+    sourceDigest: '68cfe555a113545622bcfbd723f99a5a6c6ae7e0c74eaae8f7ca0e94675249ce',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'unit', keyword: '穿透' }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:search-deck' }, once: { kind: 'core', reference: 'once' } },
+    steps: { effect: 'play:0:search-deck' },
+  },
+  {
+    // The player may decline the private search.
+    legacyName: '遗烬',
+    cardId: 'initial:yijin',
+    sourceDigest: '1da31ec6f8154dd93dacdef99c95f2aa1d2e9f6e57b65aecc96e2904104d4094',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'unit', keyword: '遗蜕' }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:search-deck' }, once: { kind: 'core', reference: 'once' } },
+    steps: { effect: 'play:0:search-deck' },
+  },
+  {
+    // The player may decline the private search.
+    legacyName: '壁垒',
+    cardId: 'initial:bilei',
+    sourceDigest: '4f19614132e670bfc122759441f06941b57c387732796cc15936ddf561eba067',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'unit', keyword: '守护' }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:search-deck' }, once: { kind: 'core', reference: 'once' } },
+    steps: { effect: 'play:0:search-deck' },
+  },
+  {
+    // On entry, the private search offers only 青苗 and may be declined.
+    legacyName: '青帝侍',
+    cardId: 'initial:qingdishi',
+    sourceDigest: '051e087479b99bd55bdc34270637c22aefde2e0f11c08e9c689744650c9f8689',
+    approvedDefinitions: [{ trigger: 'enter', steps: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'unit', names: ['青苗'] }] }],
+    fields: { enter: { kind: 'effect', reference: 'enter:search-deck' }, kw: { kind: 'core', reference: 'kw' }, evolveFrom: { kind: 'core', reference: 'evolveFrom' }, evoStage: { kind: 'core', reference: 'evoStage' } },
+    steps: { 'enter.0': 'enter:0:search-deck' },
+  },
+  {
+    // Either board is eligible. The legacy removal leaves already gained actual HP intact.
+    legacyName: '净化',
+    cardId: 'initial:jinghua',
+    sourceDigest: '4370d11b704b6b5a66c721e3f4cd9ba7b9be161b1f169d9686721be0b82ff77a',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'dispel-unit', target: 'any' }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:dispel-unit' }, once: { kind: 'core', reference: 'once' } },
+    steps: { effect: 'play:0:dispel-unit' },
+  },
+  {
+    // Mill first. Evaluate the two draws in order, settling before storage or discarding if the card is unplayable.
+    legacyName: '输川',
+    cardId: 'initial:shuchuan',
+    sourceDigest: '0b839143edd8d5ff17df61cf25757097b86bc969b5ca09ecc94cc29937426376',
+    approvedDefinitions: [{ trigger: 'skill', steps: [{ type: 'move-zone-cards', from: 'deck', to: 'discard', amount: 3 }, { type: 'draw-and-play-into-ice', amount: 2 }] }],
+    fields: { skill: { kind: 'effect', reference: 'skill:move-zone-cards' } },
+    steps: { 'skill.effect': ['skill:0:move-zone-cards', 'skill:1:draw-and-play-into-ice'] },
+  },
+  {
+    // Private optional placement ignores summon conditions, enables attacking, and skips entry effects.
+    legacyName: '降临',
+    cardId: 'initial:jianglin',
+    sourceDigest: '16191f2797f4e2d33c58670b65d77bda8888d94cd820bef35ef2b134e0bdf41c',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'place-unit-from-zone', from: 'deck', amount: 1, canPass: true }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:place-unit-from-zone' } },
+    steps: { effect: 'play:0:place-unit-from-zone' },
+  },
+  {
+    // Public optional placement allows a short result, ignores summon conditions, and skips entry effects.
+    legacyName: '回魂',
+    cardId: 'initial:huihun',
+    sourceDigest: 'f122897c83501c5d7d6fd09dfc4e6248fa466157c79dc2445d638a7f1385de28',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'place-unit-from-zone', from: 'discard', amount: 2, canPass: true }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:place-unit-from-zone' } },
+    steps: { effect: 'play:0:place-unit-from-zone' },
+  },
+  {
+    // Take control immediately and restore ownership at turn end for a surviving unit.
+    legacyName: '夺魂',
+    cardId: 'initial:duohun',
+    sourceDigest: 'bbf7f905542cd94931034e885036b864ea588bd1b9ff42f1722fd90e9d861339',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'steal-unit', target: 'enemy' }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:steal-unit' } },
+    steps: { effect: 'play:0:steal-unit' },
+  },
 ]
