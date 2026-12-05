@@ -263,7 +263,36 @@ function verifyStepOrigin(source: LegacySource, path: string, step: OfficialEffe
   const type = legacy?.type
   if (typeof type !== 'string' || !Object.hasOwn(legacyStepTypes, type) ||
       !legacyStepTypes[type].includes(step.type)) return false
+  if (step.type === 'search-deck') {
+    const filter = record(legacy?.filter)
+    if (!filter) return false
+    const kind = filter.kind === 'pulse' ? 'spell' : filter.kind
+    const names = typeof filter.name === 'string' ? [filter.name] : filter.names
+    return step.amount === filter.n && (kind === undefined || step.kind === kind) &&
+      step.attr === filter.attr && sameValue(step.names, names) &&
+      step.evoStage === filter.evoStage && step.evoStageMin === filter.evoStageMin &&
+      step.attackMin === filter.atkMin && step.healthMin === filter.hpMin && step.keyword === filter.kw
+  }
+  if (step.type === 'look-pick') {
+    const filter = record(legacy?.filter)
+    return step.top === legacy?.top && step.kind === filter?.kind && step.attr === filter?.attr
+  }
+  if (step.type === 'damage-all-enemies' && step.pierce !== (type === 'aoePierce')) return false
+  if (step.type === 'shield-all-own' && step.excludeSource !== (type === 'shieldAllOthers')) return false
+  if (step.type === 'draw-by-deck-total') {
+    return step.base === legacy?.base && step.divisor === legacy?.div && step.cap === legacy?.cap
+  }
+  if (step.type === 'ice-buff-source') {
+    return step.per === legacy?.per && step.attack === legacy?.atk && step.health === legacy?.hp
+  }
+  if (step.type === 'draw-per-ice') return step.per === legacy?.per && step.cap === legacy?.cap
+  if (step.type === 'stow-dead-unit') return step.draw === legacy?.draw
   if (type === 'payLifeHalf') return step.type === 'pay-life' && step.amount === 'half'
+  if (type === 'healShieldCore') {
+    return step.type === 'heal-core' && step.amount === legacy?.heal ||
+      step.type === 'shield-core' && step.amount === legacy?.shield
+  }
+  if (type === 'bcIceToDeck' && step.type === 'draw') return step.amount === legacy?.draw
   if (type === 'deathDiscardDraw') {
     if (step.type === 'hand-cost') return step.amount === legacy?.discard && step.canPass === legacy?.optional
     if (step.type === 'draw') return step.amount === legacy?.draw
