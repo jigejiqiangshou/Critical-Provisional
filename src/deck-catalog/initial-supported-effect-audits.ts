@@ -836,11 +836,11 @@ export const supportedEffectAudits: readonly EffectAudit[] = [
     steps: { effect: 'play:0:steal-unit' },
   },
   {
-    // The targeted skill locks the source. Divine activation requires three 朱雀 units.
+    // The human skill damages and locks the source. Divine activation requires three 朱雀 units.
     legacyName: '朱雀·陵光',
     cardId: 'initial:lingguang',
     sourceDigest: 'a6fd13407fd3e338872fa3781322358566472247446574ec93f0c9f1cfd301f6',
-    approvedDefinitions: [{ trigger: 'enter', steps: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'spell', attr: '朱雀' }] }, { trigger: 'skill', steps: [{ type: 'damage-unit', amount: 5, target: 'enemy' }] }],
+    approvedDefinitions: [{ trigger: 'enter', steps: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'spell', attr: '朱雀' }] }, { trigger: 'skill', steps: [{ type: 'damage-unit', amount: 5, target: 'source' }] }],
     fields: { enter: { kind: 'effect', reference: 'enter:search-deck' }, kw: { kind: 'core', reference: 'kw' }, evolveFrom: { kind: 'core', reference: 'evolveFrom' }, divine: { kind: 'core', reference: 'divine' }, skill: { kind: 'effect', reference: 'skill:damage-unit' } },
     steps: { 'enter.0': 'enter:0:search-deck', 'skill.effect': 'skill:0:damage-unit' },
   },
@@ -863,11 +863,11 @@ export const supportedEffectAudits: readonly EffectAudit[] = [
     steps: { 'enter.0': 'enter:0:search-deck', passive: 'attack-unit:0:bonus-vs-shield' },
   },
   {
-    // Its skill buffs one own unit. Divine activation requires four units and allows new units to attack while active.
+    // The human skill buffs the source. Divine activation requires four units and grants entering units rush while active.
     legacyName: '青龙·孟章',
     cardId: 'initial:mengzhang',
     sourceDigest: '9c41089a6e954487fc30c98df97df66efa3bf0b1eca994a392ae632e5e5de5f8',
-    approvedDefinitions: [{ trigger: 'enter', steps: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'spell', attr: '青龙' }] }, { trigger: 'skill', steps: [{ type: 'buff-unit', target: 'own', attack: 2, health: 2 }] }],
+    approvedDefinitions: [{ trigger: 'enter', steps: [{ type: 'search-deck', canPass: true, amount: 1, kind: 'spell', attr: '青龙' }] }, { trigger: 'skill', steps: [{ type: 'buff-unit', target: 'source', attack: 2, health: 2 }] }],
     fields: { enter: { kind: 'effect', reference: 'enter:search-deck' }, kw: { kind: 'core', reference: 'kw' }, evolveFrom: { kind: 'core', reference: 'evolveFrom' }, evoStage: { kind: 'core', reference: 'evoStage' }, divine: { kind: 'core', reference: 'divine' }, skill: { kind: 'effect', reference: 'skill:buff-unit' } },
     steps: { 'enter.0': 'enter:0:search-deck', 'skill.effect': 'skill:0:buff-unit' },
   },
@@ -998,11 +998,11 @@ export const supportedEffectAudits: readonly EffectAudit[] = [
     steps: { 'skill.effect': 'skill:0:damage-all-enemies' },
   },
   {
-    // The legacy field lock is set at deployment. The skill buffs one friendly unit.
+    // The legacy field lock is set at deployment. The human skill buffs the source.
     legacyName: '句芒',
     cardId: 'initial:jumang',
     sourceDigest: '050121a5f983abd83e5e5f7fce65d1dd235fab3ac06f4635660bca45fa846718',
-    approvedDefinitions: [{ trigger: 'enter', steps: [{ type: 'lock-field', attr: '青龙' }] }, { trigger: 'skill', steps: [{ type: 'buff-unit', target: 'own', attack: 2, health: 2 }] }],
+    approvedDefinitions: [{ trigger: 'enter', steps: [{ type: 'lock-field', attr: '青龙' }] }, { trigger: 'skill', steps: [{ type: 'buff-unit', target: 'source', attack: 2, health: 2 }] }],
     fields: { fieldLock: { kind: 'effect', reference: 'enter:lock-field' }, skill: { kind: 'effect', reference: 'skill:buff-unit' } },
     steps: { 'skill.effect': 'skill:0:buff-unit' },
   },
