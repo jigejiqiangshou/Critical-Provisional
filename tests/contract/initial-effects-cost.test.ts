@@ -251,3 +251,30 @@ it.each([['蓄势', 1, 2], ['流转', 1, 1], ['清仓', 3, 2]] as const)(
     expect(result.match.state.seats.A.hand.map(card => card.id)).toEqual([`cost-${amount}`, ...Array.from({ length: draws }, (_, i) => `draw-${i + 1}`)])
   },
 )
+
+it('terminal fatigue clears a deferred 朱雀羽 trigger', () => {
+  const victim = initialEffectDefinitions.find(item => item.legacyName === '朱雀羽')!
+  const spell = initialEffectDefinitions.find(item => item.legacyName === '炎纹')!
+  const cards: Card[] = [
+    { id: victim.cardId, name: victim.legacyName, kind: 'unit', flagship: false,
+      data: { health: 1, effects: [{ trigger: victim.trigger, timing: victim.timing, steps: victim.steps }] } },
+    { id: spell.cardId, name: spell.legacyName, kind: 'spell', flagship: false,
+      data: { effects: [{ trigger: spell.trigger, steps: spell.steps }] } },
+  ]
+  const snapshot = createOfficialSnapshot({ id: 'deferred-death-after-terminal-draw', rulesVersion: OFFICIAL_RULES_VERSION, cards, presets: [] })
+  const a = createOfficialSeatState(), b = createOfficialSeatState()
+  a.hp = 1
+  a.hand = [{ id: 'spell', cardId: spell.cardId }]
+  b.hand = [{ id: 'cost', cardId: spell.cardId }]
+  b.board = [{ id: 'victim', cardId: victim.cardId, hp: 1, canAttack: false, attacked: false,
+    skillUsed: false, skillLock: false, attackBonus: 0, deathAttackBonus: 0, stealth: false, stunned: false, shield: 0 }]
+  const state: OfficialMatchState = { seatOrder: ['A', 'B'], seats: { A: a, B: b }, turn: 7,
+    finale: null, battleMode: false, effect: null }
+  const resolved = officialRules.resolveAction({ state, snapshot, seat: 'A', random: () => 0,
+    action: { type: 'play-card', cardId: 'spell', targets: ['victim'] } })
+  expect(resolved.kind).toBe('ended')
+  if (resolved.kind !== 'ended') throw new Error('Expected terminal settlement')
+  expect(resolved.outcome).toEqual({ winner: 'B', reason: 'core-depleted' })
+  expect(resolved.state.seats.B.hand.map(card => card.id)).toEqual(['cost'])
+  expect(resolved.state.seats.B.discard.map(card => card.id)).toEqual(['victim'])
+})
