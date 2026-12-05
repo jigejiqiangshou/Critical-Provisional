@@ -270,10 +270,10 @@ function damageUnit(
   if (unit.hp <= 0) destroyUnit(state, snapshot, targetId, events)
 }
 
-function damageCore(state: OfficialMatchState, seat: SeatId, amount: number, events: VisibleRuleEvent[], originSeat?: SeatId, pierce = false): void {
+function damageCore(state: OfficialMatchState, seat: SeatId, amount: number, events: VisibleRuleEvent[], originSeat?: SeatId): void {
   const player = state.seats[seat]
   const buffered = Math.min(player.temporaryHealth, amount)
-  const shielded = pierce ? 0 : Math.min(player.coreShield, amount - buffered)
+  const shielded = Math.min(player.coreShield, amount - buffered)
   player.temporaryHealth -= buffered
   player.coreShield -= shielded
   player.hp -= amount - buffered - shielded
@@ -310,10 +310,7 @@ function finishAttack(
   const amount = power + bonus
   const opponent = opposingSeat(state, seat)
   if (targetId === coreTargetId(opponent)) {
-    const preStrike = effectsFor(snapshot, attacker, 'attack-unit').flatMap(effect => effect.type === 'pre-strike' ? [{
-      type: 'core-attack-damage' as const, seat, target: opponent, amount: effect.amount, pierce: true,
-    }] : [])
-    frame(state).queue.unshift(...preStrike, { type: 'core-attack-damage', seat, target: opponent, amount, pierce: false })
+    damageCore(state, opponent, amount, events, seat)
   } else {
     const attackEffects = effectsFor(snapshot, attacker, 'attack-unit')
     const target = unitLocation(state, targetId)?.unit
@@ -718,9 +715,6 @@ function performTask(context: RuleContext<OfficialMatchState>) {
   if (!task) return { state, events }
   const player = state.seats[task.seat]
   switch (task.type) {
-    case 'core-attack-damage':
-      if (!outcome(state)) damageCore(state, task.target, task.amount, events, task.seat, task.pierce)
-      break
     case 'draw-on-play':
       if (player.chainDraw) draw(state, task.seat, 1, events)
       break

@@ -143,7 +143,6 @@ export interface OfficialSeatState extends DivineSeatFields {
 }
 
 type RuleTask =
-  | { readonly type: 'core-attack-damage'; readonly seat: SeatId; readonly target: SeatId; readonly amount: number; readonly pierce: boolean }
   | { readonly type: 'draw-on-play'; readonly seat: SeatId }
   | { readonly type: 'sacrifice'; readonly seat: SeatId; readonly sourceId: string; readonly definition: SacrificeDefinition }
   | { readonly type: 'finish-sacrifice'; readonly seat: SeatId; readonly sourceId: string }

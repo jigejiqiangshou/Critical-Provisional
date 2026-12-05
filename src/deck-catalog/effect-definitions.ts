@@ -4,7 +4,9 @@ import type { EffectAudit } from './initial-effect-audit'
 import { initialDivineDefinitions, initialSacrificeDefinitions } from './initial-divine-definitions'
 import { initialPassiveDefinitions } from './initial-passive-definitions'
 import { supportedEffectAudits } from './initial-supported-effect-audits'
-import type { Card } from './catalog'
+import type { Card, JsonObject } from './catalog'
+import { resolveInitialEffectCoreFields } from './initial-effect-core-fields'
+import legacySources from './legacy-card-sources.json'
 
 export type { EffectAudit } from './initial-effect-audit'
 
@@ -672,4 +674,32 @@ export function validateInitialEffectAudits(audits: readonly EffectAudit[], card
 
 export function assertInitialEffectsReady(cards?: readonly Card[], rulesVersion?: string): void {
   validateInitialEffectAudits(effectAudits, cards, rulesVersion)
+}
+
+/** Materialize and verify the runtime card payloads without publishing a release. */
+export function buildInitialEffectCards(): readonly Card[] {
+  assertInitialEffectsReady()
+  const idByName = new Map(effectAudits.map(audit => [audit.legacyName, audit.cardId]))
+  const cards = legacySources.map(({ name, declaration }): Card => {
+    const id = idByName.get(name)!
+    const effects = initialEffectDefinitions.filter(definition => definition.cardId === id)
+      .map(({ trigger, timing, steps }) => ({ trigger, ...(timing === undefined ? {} : { timing }), steps }))
+    const kind = declaration.type
+    if (kind !== 'unit' && kind !== 'spell' && kind !== 'trap' && kind !== 'ace') {
+      throw new TypeError(`Unsupported initial card kind: ${name}`)
+    }
+    const divine = initialDivineDefinitions[id]?.definition
+    const sacrifice = initialSacrificeDefinitions[id]?.definition
+    const passive = initialPassiveDefinitions.find(definition => definition.cardId === id && definition.passive)?.passive
+    const data = {
+      ...resolveInitialEffectCoreFields(declaration, legacyName => idByName.get(legacyName), new Set(effects.map(effect => effect.trigger))),
+      effects,
+      ...(divine ? { divine } : {}),
+      ...(sacrifice ? { sacrifice } : {}),
+      ...(passive ? { passive } : {}),
+    }
+    return { id, name, kind, flagship: divine !== undefined, data: data as unknown as JsonObject }
+  })
+  assertInitialEffectsReady(cards)
+  return cards
 }
