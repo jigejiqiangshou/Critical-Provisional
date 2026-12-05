@@ -65,6 +65,7 @@ function definitionPath(definition: InitialEffectDefinition, source: LegacySourc
     if (!definition.source.startsWith(prefix)) continue
     const path = definition.source.slice(prefix.length)
     if (path === 'overheat' && positive(source.declaration.overheat)) return path
+    if (path === 'fieldLock' && source.declaration.type === 'unit' && attr(source.declaration.fieldLock)) return path
     if (entryPaths.some(entry => path === entry || path.startsWith(entry + '.')) &&
       source.sourceSteps.some(step => step.path === path || step.path.startsWith(path + '.'))) return path
   }
@@ -99,6 +100,7 @@ function verifyTrigger(definition: InitialEffectDefinition, path: string, source
     }
   }
   if (field === 'overheat' && trigger === 'after-attack') return
+  if (field === 'fieldLock' && trigger === 'enter') return
   throw new TypeError(`Unsupported source trigger: ${source.name}.${path} (${trigger})`)
 }
 
@@ -149,7 +151,7 @@ const effectParameters: Readonly<Record<string, {
   'search-deck': {
     required: amount,
     optional: { kind: oneOf('unit', 'spell'), attr, names, canPass: boolean, evoStage: positive,
-      evoStageMin: positive, attackMin: positive, healthMin: positive, keyword },
+      evoStageMin: positive, attackMin: positive, healthMin: positive, keyword, noTier: boolean },
   },
   'draw': { required: amount },
   'register-death-attack-bonus': { required: amount },
@@ -323,7 +325,8 @@ function verifyStepOrigin(source: LegacySource, path: string, effect: OfficialEf
     return step.amount === filter.n && (kind === undefined || step.kind === kind) &&
       step.attr === filter.attr && sameValue(step.names, names) &&
       step.evoStage === filter.evoStage && step.evoStageMin === filter.evoStageMin &&
-      step.attackMin === filter.atkMin && step.healthMin === filter.hpMin && step.keyword === filter.kw
+      step.attackMin === filter.atkMin && step.healthMin === filter.hpMin && step.keyword === filter.kw &&
+      !!step.noTier === !!legacy?.noTier
   }
   if (step.type === 'look-pick') {
     const filter = record(legacy?.filter)
@@ -421,7 +424,7 @@ function verifyCoverage(audit: EffectAudit, source: LegacySource, registrations:
     const [trigger, type, extra] = mapping.reference.split(':')
     const match = registrations.find(row => row.definition.trigger === trigger &&
       (field === row.path.split('.')[0] || supplemental && field !== 'overheat' &&
-        ['effect', 'skill'].includes(row.path.split('.')[0])) &&
+        row.path.split('.')[0] === 'effect') &&
       row.definition.steps.some(step => step.type === type))
     if (!match || extra !== undefined) throw new TypeError(`Unimplemented effect mapping: ${source.name}.${field}`)
     if (supplemental) {
@@ -456,6 +459,8 @@ export function validateInitialEffectAudits(
   }
   const triggers = new Set<string>(capabilities.triggers)
   const effects = new Set<string>(capabilities.effects)
+  const activationTags = record(capabilities)?.activations
+  const implementedActivations = new Set<string>(Array.isArray(activationTags) ? activationTags : [])
   const idsByName = new Map<string, string>()
   const namesById = new Map<string, string>()
   const registerId = (name: string, id: string) => {
@@ -517,13 +522,19 @@ export function validateInitialEffectAudits(
     if (cards !== undefined && !card) throw new TypeError(`Missing release card: ${source.name}`)
     for (const field of activationFields) {
       const activation = activations?.[field][audit.cardId]
+      if (activation && !implementedActivations.has(field)) {
+        throw new TypeError(`Unavailable activation: ${source.name}.${field}`)
+      }
       verifyInitialEffectActivation(field, source, activation, effects, sameValue)
       if (card && !sameValue(record(officialCardData(card))?.[field], activation?.definition)) {
         throw new TypeError(`Unverified release activation: ${source.name}.${field}`)
       }
     }
-    const passive = verifyInitialBoardPassives(source,
-      (activations?.passives ?? []).filter(row => row.cardId === audit.cardId), sameValue)
+    const passiveRows = (activations?.passives ?? []).filter(row => row.cardId === audit.cardId)
+    if (passiveRows.length && !implementedActivations.has('board-passive')) {
+      throw new TypeError(`Unavailable board passive: ${source.name}`)
+    }
+    const passive = verifyInitialBoardPassives(source, passiveRows, sameValue)
     if (card && !sameValue(record(officialCardData(card))?.passive, passive)) {
       throw new TypeError(`Unverified release passive: ${source.name}`)
     }
