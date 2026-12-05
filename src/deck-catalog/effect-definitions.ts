@@ -568,6 +568,32 @@ export const initialEffectDefinitions: readonly InitialEffectDefinition[] = [
     source: 'quote/临界·模块化·2D版.html:584 overheat',
     trigger: 'after-attack', steps: [{ type: 'damage-unit', target: 'own', amount: 3 }],
   },
+  {
+    cardId: 'initial:tianhuo', legacyName: '天火',
+    source: 'quote/临界·模块化·2D版.html:575 trap.effect',
+    trigger: 'enemy-enter', steps: [{ type: 'damage-unit', target: 'enemy', amount: 3 }, { type: 'draw-if-killed', amount: 1 }],
+  },
+  {
+    cardId: 'initial:jinyuan', legacyName: '烬鸢',
+    source: 'quote/临界·模块化·2D版.html:572 onEvent.effect',
+    trigger: 'death', steps: [{ type: 'damage-highest-enemy', amount: 2 }],
+  },
+  {
+    cardId: 'initial:shaxue', legacyName: '歃血',
+    source: 'quote/临界·模块化·2D版.html:616 effect',
+    trigger: 'play', steps: [{ type: 'pay-life', amount: 2 }, { type: 'damage-unit', target: 'enemy', amount: 4 },
+      { type: 'grant-attack-pierce', attr: '白虎' }],
+  },
+  {
+    cardId: 'initial:zhige', legacyName: '止戈',
+    source: 'quote/临界·模块化·2D版.html:651 effect',
+    trigger: 'play', steps: [{ type: 'stun-unit', target: 'enemy' }],
+  },
+  {
+    cardId: 'initial:quanyong', legacyName: '泉涌',
+    source: 'quote/临界·模块化·2D版.html:688 effect',
+    trigger: 'play', steps: [{ type: 'register-draw-on-play' }],
+  },
 ]
 
 const effectAudits: readonly EffectAudit[] = [

@@ -1,3 +1,4 @@
+import type { DivineDefinition, DivineSeatFields, SacrificeDefinition } from './official-divine'
 import type { Card, Release } from '../deck-catalog/catalog'
 import type { CardPoolSnapshot, SeatId } from './rules'
 
@@ -11,6 +12,10 @@ type ZoneMove = { readonly from: EffectZone; readonly to: EffectZone; readonly s
 
 type ResponseTrigger = 'attack-core' | 'attack-unit' | 'enemy-enter' | 'enemy-spell' | 'enemy-targeted-spell' | 'enemy-attacking' | 'core-damaged' | 'own-attack-settled'
 export type OfficialEffect =
+  | { readonly type: 'swap-deck-discard' }
+  | { readonly type: 'damage-highest-enemy'; readonly amount: number }
+  | { readonly type: 'grant-attack-pierce'; readonly attr: string }
+  | { readonly type: 'register-draw-on-play' }
   | (ZoneMove & { readonly type: 'move-zone-cards'; readonly amount: number | 'all'; readonly choose?: boolean;
       readonly nonAce?: boolean; readonly requiredForFollowingSteps?: boolean })
   | { readonly type: 'ice-play-pulse' }
@@ -58,6 +63,8 @@ type SummonCondition =
   | { readonly type: 'noOtherOwnUnits' | 'lifeBehind' }
 
 export interface OfficialCardData {
+  readonly divine?: DivineDefinition
+  readonly sacrifice?: SacrificeDefinition
   readonly attack?: number
   readonly health?: number
   readonly evoStage?: number
@@ -91,7 +98,9 @@ export interface OfficialUnit extends OfficialCardInstance {
   shield: number
 }
 
-export interface OfficialSeatState {
+export interface OfficialSeatState extends DivineSeatFields {
+  chainDraw?: boolean
+  attackPierceAttr?: string
   hp: number
   ap: number
   ownTurn: number
@@ -114,6 +123,9 @@ export interface OfficialSeatState {
 }
 
 type RuleTask =
+  | { readonly type: 'draw-on-play'; readonly seat: SeatId }
+  | { readonly type: 'sacrifice'; readonly seat: SeatId; readonly sourceId: string; readonly definition: SacrificeDefinition }
+  | { readonly type: 'finish-sacrifice'; readonly seat: SeatId; readonly sourceId: string }
   | { readonly type: 'effect'; readonly seat: SeatId; readonly sourceId: string;
       readonly targetId: string | null; readonly effect: OfficialEffect; readonly originSeat?: SeatId; readonly timing?: 'immediate' | 'after-action' }
   | { readonly type: 'death-bonuses'; readonly seat: SeatId }
@@ -125,6 +137,7 @@ type RuleTask =
   | { readonly type: 'attack'; readonly seat: SeatId; readonly attackerId: string; readonly targetId: string }
 
 type ChoiceFrame =
+  | { readonly kind: 'sacrifice'; readonly seat: SeatId; readonly sourceId: string; readonly cards: readonly OfficialUnit[]; readonly definition: SacrificeDefinition }
   | { readonly kind: 'response'; readonly seat: SeatId; readonly trigger: ResponseTrigger; readonly targetId?: string; readonly originSeat?: SeatId;
       readonly cards: readonly OfficialCardInstance[] }
   | (ZoneMove & { readonly kind: 'zone-move'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[]; readonly amount: number })

@@ -1,3 +1,6 @@
+import { activateDivine, advanceDivineRound, canActivateDivine, divineApAtStart, divineAttackBonus,
+  divineGrantsEnteringRush, divineGrantsGuard, sacrificeTargets } from './official-divine'
+import divineSource from './official-divine.ts?raw'
 import { MatchCore } from './core'
 import type { RandomState } from './core'
 import { createEffectRuntime, effectChoiceNeedsAnswer } from './effects'
@@ -31,6 +34,7 @@ type OfficialResolution = RuleResolution<OfficialMatchState, EffectContinuation,
 const capabilities = Object.freeze({
   triggers: Object.freeze(['play', 'enter', 'death', 'skill', 'attack-core', 'attack-unit', 'enemy-enter', 'enemy-spell', 'enemy-targeted-spell', 'enemy-attacking', 'own-unit-died', 'after-attack', 'core-damaged', 'own-attack-settled'] as const satisfies readonly OfficialTrigger[]),
   effects: Object.freeze([
+    'swap-deck-discard', 'damage-highest-enemy', 'grant-attack-pierce', 'register-draw-on-play',
     'move-zone-cards', 'ice-play-pulse', 'ice-buff-source', 'draw-per-ice', 'bounce-enemy-board', 'stow-dead-unit',
     'reflect-core-damage', 'prevent-core-damage', 'damage-core-per-discarded-unit',
     'damage-unit', 'draw', 'register-death-attack-bonus', 'ice-draw-pick', 'cancel-attack', 'cancel-spell',
@@ -110,10 +114,9 @@ function startTurn(
   const player = state.seats[seat]
   state.turn++
   player.ownTurn++
-  player.ap = player.ownTurn <= 3 ? 0 : player.ownTurn <= 5 ? 1 : 2
+  player.ap = divineApAtStart(player, player.ownTurn <= 3 ? 0 : player.ownTurn <= 5 ? 1 : 2, player.locked === true)
   player.lockImmune = false
   if (player.locked) {
-    player.ap = Math.max(0, player.ap - 1)
     player.locked = false
     player.lockImmune = true
     events.push(visible('ap-locked', { seat, ap: player.ap }))
@@ -265,7 +268,8 @@ function finishAttack(
   events.push(visible('attack', { seat, attackerId, targetId, cancelled }))
   if (cancelled) return
   frame(state).queue.unshift({ type: 'after-attack', seat, attackerId })
-  const power = officialCardData(officialCard(snapshot, attacker.cardId)).attack ?? 0
+  const attackerData = officialCardData(officialCard(snapshot, attacker.cardId))
+  const power = (attackerData.attack ?? 0) + divineAttackBonus(player, attackerData.attr)
   const bonus = targetId === coreTargetId(opposingSeat(state, seat))
     ? effectsFor(snapshot, attacker, 'attack-core').reduce((total, effect) =>
       total + (effect.type === 'bonus-core-attack' ? effect.amount : 0), 0)
@@ -278,7 +282,7 @@ function finishAttack(
     for (const effect of effectsFor(snapshot, attacker, 'attack-unit')) {
       if (effect.type === 'pre-strike') damageUnit(state, snapshot, targetId, effect.amount, true, events)
     }
-    damageUnit(state, snapshot, targetId, amount, attacker.temporaryPierce === true || hasKeyword(snapshot, attacker, 'pierce', '穿透'), events)
+    damageUnit(state, snapshot, targetId, amount, attacker.temporaryPierce === true || (!!player.attackPierceAttr && player.attackPierceAttr === attackerData.attr) || hasKeyword(snapshot, attacker, 'pierce', '穿透'), events)
   }
   /* Unit removal by pre-strike makes the regular hit a no-op. */
 }
@@ -320,6 +324,31 @@ function executeEffect(
   const { seat, sourceId, targetId, effect } = task
   const player = state.seats[seat]
   switch (effect.type) {
+    case 'swap-deck-discard': {
+      const priorDeck = player.deck.slice().reverse()
+      const newDeck = player.discard.slice()
+      shuffle(newDeck, random)
+      player.deck = newDeck.reverse()
+      player.discard = priorDeck
+      events.push(visible('deck-discard-swapped', { seat, deckCount: player.deck.length, discardCount: player.discard.length }))
+      break
+    }
+    case 'damage-highest-enemy': {
+      const foe = state.seats[opposingSeat(state, seat)]
+      const attack = (unit: OfficialUnit) => {
+        const data = officialCardData(officialCard(snapshot, unit.cardId))
+        return (data.attack ?? 0) + unit.attackBonus + divineAttackBonus(foe, data.attr)
+      }
+      const target = [...foe.board].sort((a, b) => attack(b) - attack(a))[0]
+      if (target) damageUnit(state, snapshot, target.id, effect.amount, false, events)
+      break
+    }
+    case 'grant-attack-pierce':
+      player.attackPierceAttr = effect.attr
+      break
+    case 'register-draw-on-play':
+      player.chainDraw = true
+      break
     case 'reflect-core-damage':
       if (task.originSeat !== undefined) damageCore(state, task.originSeat, effect.amount, events)
       break
@@ -589,6 +618,25 @@ function performTask(context: RuleContext<OfficialMatchState>) {
   if (!task) return { state, events }
   const player = state.seats[task.seat]
   switch (task.type) {
+    case 'draw-on-play':
+      if (player.chainDraw) draw(state, task.seat, 1, events)
+      break
+    case 'sacrifice': {
+      const { seat, sourceId, definition } = task
+      if (definition.target) {
+        const cards = sacrificeTargets(player, definition, card => officialCardData(officialCard(snapshot, card.cardId)).attr)
+        frame(state).choice = { kind: 'sacrifice', seat, sourceId, definition, cards }
+      } else {
+        destroyUnit(state, snapshot, sourceId, events)
+        frame(state).queue.push(...definition.steps.map(effect => ({
+          type: 'effect' as const, seat, sourceId, targetId: null, effect,
+        })))
+      }
+      break
+    }
+    case 'finish-sacrifice':
+      destroyUnit(state, snapshot, task.sourceId, events)
+      break
     case 'effect':
       executeEffect(state, snapshot, random, task, events)
       break
@@ -604,8 +652,9 @@ function performTask(context: RuleContext<OfficialMatchState>) {
       }
       break
     case 'spell':
+      player.discard.push(task.card)
       if (frame(state).cancelSpell) events.push(visible('spell-cancelled', { seat: task.seat, cardId: task.card.id }))
-      else frame(state).queue.unshift(...effectTasks(snapshot, task.seat, task.card, 'play', task.targetId)
+      else frame(state).queue.unshift({ type: 'draw-on-play', seat: task.seat }, ...effectTasks(snapshot, task.seat, task.card, 'play', task.targetId)
         .filter(step => step.type !== 'effect' || (step.effect.type !== 'lock-field' && step.effect.type !== 'lock-own-attacks')))
       break
     case 'response': {
@@ -704,6 +753,14 @@ function applyChoice(context: RuleContext<OfficialMatchState>, chosenIds: readon
   const player = state.seats[seat]
   const events: VisibleRuleEvent[] = []
   frame(state).choice = null
+
+  if (choice.kind === 'sacrifice') {
+    const targetId = chosenIds[0]
+    frame(state).queue.unshift(...choice.definition.steps.map(effect => ({
+      type: 'effect' as const, seat, sourceId: choice.sourceId, targetId, effect,
+    })), { type: 'finish-sacrifice', seat, sourceId: choice.sourceId })
+    return { state, events }
+  }
 
   if (choice.kind === 'zone-move') {
     moveZoneCards(state, seat, choice, chosenIds, context.random, events)
@@ -816,7 +873,7 @@ function officialChoices(current: ChoiceFrame, snapshot: CardPoolSnapshot): Effe
     count: current.kind === 'discard-hand' || current.kind === 'hand-cost' || current.kind === 'search-deck' || current.kind === 'recover-discard' || current.kind === 'zone-move' ? current.amount : 1,
     mode: current.kind === 'hand-cost' ? 'condition' : 'result',
     ordered: false,
-    canPass: current.kind === 'response' || ('canPass' in current && current.canPass === true),
+    canPass: current.kind === 'response' || current.kind === 'sacrifice' || ('canPass' in current && current.canPass === true),
     visibility: current.kind === 'response' || current.kind === 'discard-hand' || current.kind === 'hand-cost' || current.kind === 'look-pick' || current.kind === 'search-deck' || (current.kind === 'zone-move' && current.from === 'hand') ? 'owner' : 'public',
   }
 }
@@ -965,7 +1022,9 @@ function play(
     if (!validEffectTarget(state, snapshot, seat, instance, trigger, targets)) return reject('invalid-target')
     if (card.kind === 'unit') {
       if (boardFull(player)) return reject('board-full')
-      player.board.push(newUnit(snapshot, instance))
+      const deployed = newUnit(snapshot, instance)
+      if (divineGrantsEnteringRush(player)) deployed.canAttack = true
+      player.board.push(deployed)
     } else if (card.kind === 'trap') {
       if (player.facedown.length >= 3) return reject('facedown-full')
       player.facedown.push(instance)
@@ -974,7 +1033,7 @@ function play(
         if (player.ap <= 0) return reject('insufficient-ap')
         player.ap--
       }
-      player.discard.push(instance)
+      if (card.kind === 'ace') player.discard.push(instance)
     }
     if (card.kind === 'trap') events.push(visible('card-covered', { seat }))
     else events.push(visible('card-played', { seat, card: { id: instance.id, cardId: instance.cardId } }))
@@ -995,6 +1054,7 @@ function play(
   }
   if (card.kind === 'unit' && action.type !== 'evolve' && !data.evolveFrom?.length)
     tasks.push({ type: 'response', seat: opposingSeat(state, seat), trigger: 'enemy-enter', targetId: instance.id })
+  tasks.push({ type: 'draw-on-play', seat })
   return resolveEffects(context, state, tasks, events)
 }
 
@@ -1019,7 +1079,7 @@ function attack(
   } else {
     const target = defending.board.find(unit => unit.id === targetId)
     if (!target || target.stealth) return reject('invalid-target')
-    if (!hasKeyword(snapshot, target, 'guard', '守护') &&
+    if (!divineGrantsGuard(defending) && !hasKeyword(snapshot, target, 'guard', '守护') &&
         defending.board.some(unit => hasKeyword(snapshot, unit, 'guard', '守护'))) return reject('target-protected')
   }
   return resolveEffects(context, state, [
@@ -1037,6 +1097,8 @@ function endTurn(context: RuleContext<OfficialMatchState>, state: OfficialMatchS
   player.usedCardIds = []
   player.fieldLock = null
   player.selfAttackLock = false
+  delete player.chainDraw
+  delete player.attackPierceAttr
   player.board.forEach(unit => {
     unit.attacked = false
     unit.skillUsed = false
@@ -1064,6 +1126,7 @@ function endTurn(context: RuleContext<OfficialMatchState>, state: OfficialMatchS
     }
   }
   const nextSeat = opposingSeat(state, seat)
+  if (nextSeat === state.seatOrder[0]) for (const id of state.seatOrder) advanceDivineRound(state.seats[id])
   startTurn(state, snapshot, nextSeat, events)
   return active(state, nextSeat, events)
 }
@@ -1072,7 +1135,7 @@ export const officialRules: Ruleset<OfficialMatchState, PlayerAction, EffectCont
   version: OFFICIAL_RULES_VERSION,
   artifact: {
     capabilities,
-    sources: { rules: rulesSource, state: stateSource, effects: effectSource, core: coreSource },
+    sources: { rules: rulesSource, state: stateSource, divine: divineSource, effects: effectSource, core: coreSource },
   },
   canInterrupt: action => action.type === 'concede',
   resolveAction(context) {
@@ -1122,6 +1185,23 @@ export const officialRules: Ruleset<OfficialMatchState, PlayerAction, EffectCont
         if (skill.lock) source.skillLock = true
         const queue = effectTasks(snapshot, seat, source, 'skill', action.targets?.[0] ?? null)
         return resolveEffects(context, state, queue, [visible('skill-activated', { seat, sourceId: source.id, skillId: skill.id })])
+      }
+      case 'activate-divine':
+      case 'sacrifice': {
+        const source = player.board.find(unit => unit.id === action.sourceId)
+        if (!source) return reject('invalid-effect-source')
+        const data = officialCardData(officialCard(snapshot, source.cardId))
+        const attribute = (unit: OfficialUnit) => officialCardData(officialCard(snapshot, unit.cardId)).attr
+        if (action.type === 'sacrifice') {
+          if (!data.sacrifice) return reject('sacrifice-unavailable')
+          return resolveEffects(context, state, [{ type: 'sacrifice', seat, sourceId: source.id, definition: data.sacrifice }], [])
+        }
+        if (!data.divine || !canActivateDivine(player, data.divine, attribute)) return reject('divine-unavailable')
+        activateDivine(player, data.divine, attribute)
+        const queue: RuleTask[] = (data.divine.steps ?? []).map(effect => ({
+          type: 'effect', seat, sourceId: source.id, targetId: null, effect,
+        }))
+        return resolveEffects(context, state, queue, [visible('divine-activated', { seat, sourceId: source.id })])
       }
       case 'end-turn':
         return endTurn(context, state)
