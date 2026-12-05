@@ -395,7 +395,11 @@ function verifyCoverage(audit: EffectAudit, source: LegacySource, registrations:
     if (expanded) {
       const row = registrations.find(registration => values.every(reference => registration.steps.has(reference)))
       const ordered = row && [...row.steps].filter(([reference]) => values.includes(reference))
-      if (!ordered || !sameValue(ordered.map(([, step]) => step.type), expanded)) {
+      const cost = ordered?.[0]?.[1]
+      const following = ordered?.[1]?.[1]
+      const dependent = legacyType !== 'deathDiscardDraw' ||
+        (cost?.type === 'hand-cost' && cost.onSelect.length === 1 && cost.onSelect[0] === following)
+      if (!ordered || !dependent || !sameValue(ordered.map(([, step]) => step.type), expanded)) {
         throw new TypeError(`Incomplete legacy step expansion: ${source.name}.${path}`)
       }
     }
@@ -468,8 +472,11 @@ export function validateInitialEffectAudits(
     if (!triggers.has(definition.trigger)) throw new TypeError(`Unknown trigger: ${definition.trigger}`)
     const path = definitionPath(definition, sources.get(definition.legacyName)!)
     verifyTrigger(definition, path, sources.get(definition.legacyName)!)
-    if (definition.timing !== undefined && definition.timing !== 'immediate' &&
-        !(definition.timing === 'after-action' && definition.trigger === 'death')) {
+    const source = sources.get(definition.legacyName)!
+    const deferred = source.sourceSteps.some(step =>
+      (step.path === path || step.path.startsWith(path + '.')) && step.type === 'deathDiscardDraw')
+    if (deferred ? definition.timing !== 'after-action'
+      : definition.timing !== undefined && definition.timing !== 'immediate') {
       throw new TypeError(`Unsupported effect timing: ${definition.legacyName}`)
     }
     const rows = byName.get(definition.legacyName) ?? []
