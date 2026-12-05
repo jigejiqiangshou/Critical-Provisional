@@ -38,7 +38,7 @@ it('accepts the four audited entries while still rejecting missing fields and st
     { legacyName: '星火', cardId: 'initial:xinghuo', fields: { effect: { kind: 'effect' as const, reference: 'play:look-pick' } }, steps: { 'effect.0': 'play:0:look-pick' } },
     { legacyName: '蓄势', cardId: 'initial:xushi', fields: { effect: { kind: 'effect' as const, reference: 'play:hand-cost' } }, steps: { 'effect.0': 'play:0:hand-cost', 'effect.1': 'play:0.0:draw' } },
   ]
-  const approved = audits.map(audit => ({ ...audit, approvedDefinitions: initialEffectDefinitions.filter(item => item.cardId === audit.cardId).map(({ trigger, timing, steps }) => ({ trigger, ...(timing === undefined ? {} : { timing }), steps: structuredClone(steps) })) }))
+  const approved = audits.map(audit => ({ ...audit, sourceDigest: sources.find(source => source.name === audit.legacyName)?.sourceDigest, approvedDefinitions: initialEffectDefinitions.filter(item => item.cardId === audit.cardId).map(({ trigger, timing, steps }) => ({ trigger, ...(timing === undefined ? {} : { timing }), steps: structuredClone(steps) })) }))
   expect(() => validateInitialEffectAudits(approved)).toThrow('Initial effect migration incomplete: 125 cards')
   expect(() => validateInitialEffectAudits([{ ...approved[0], fields: {} }])).toThrow('Unreviewed rules field')
   expect(() => validateInitialEffectAudits([{ ...approved[3], steps: { 'effect.0': 'play:0:hand-cost' } }])).toThrow('Unreviewed legacy step')
