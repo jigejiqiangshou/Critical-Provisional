@@ -176,6 +176,8 @@ const effectParameters: Readonly<Record<string, {
   'grant-attack-pierce': { required: { attr } },
   'register-draw-on-play': { required: {} },
   'draw-and-play-into-ice': { required: amount },
+  'place-unit-from-zone': { required: { ...amount, from: oneOf('deck', 'discard'), canPass: boolean } },
+  'steal-unit': { required: { target: oneOf('enemy') } },
 }
 
 function verifyParameters(
@@ -260,6 +262,7 @@ const legacyStepTypes: Readonly<Record<string, readonly string[]>> = {
   stun: ['stun-unit'], stunAttack: ['stun-unit'], stunAttacker: ['stun-unit'],
   unit: ['damage-unit', 'damage-highest-enemy'], vsShieldUnit: ['damage-unit'],
   ignoreShieldAll: ['grant-attack-pierce'], chainDraw: ['register-draw-on-play'],
+  summonFromDeck: ['place-unit-from-zone'], revive: ['place-unit-from-zone'], stealControl: ['steal-unit'],
 }
 
 function declarationAt(source: LegacySource, path: string): unknown {
@@ -291,6 +294,11 @@ function verifyStepOrigin(source: LegacySource, path: string, effect: OfficialEf
     const { type: _type, ...parameters } = step
     return sameValue(parameters, { amount: legacy?.n, ...legacyZoneMoves[type] })
   }
+  if (step.type === 'place-unit-from-zone') {
+    return step.amount === legacy?.n && step.from === (type === 'revive' ? 'discard' : 'deck') &&
+      legacy?.ignoreCondition === true && legacy.canAttack === true
+  }
+  if (step.type === 'steal-unit') return legacy?.n === 1 && legacy.dur === 'turnEnd'
   if (step.type === 'search-deck') {
     const filter = record(legacy?.filter)
     if (!filter) return false
