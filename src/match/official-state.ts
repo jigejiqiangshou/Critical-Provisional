@@ -34,7 +34,7 @@ export type OfficialEffect =
   | { readonly type: 'prevent-core-damage'; readonly amount: number }
   | { readonly type: 'damage-core-per-discarded-unit' }
   | { readonly type: 'stow-dead-unit'; readonly draw: number }
-  | { readonly type: 'damage-unit'; readonly amount: number; readonly target: 'any' | 'own' | 'enemy'; readonly pierce?: boolean; readonly requiresShield?: boolean }
+  | { readonly type: 'damage-unit'; readonly amount: number; readonly target: 'any' | 'own' | 'enemy' | 'source'; readonly pierce?: boolean; readonly requiresShield?: boolean }
   | { readonly type: 'draw-if-killed'; readonly amount: number; readonly requiresEffectQueue?: boolean }
   | { readonly type: 'draw-by-deck-total'; readonly base: number; readonly divisor: number; readonly cap: number }
   | { readonly type: 'draw-if-discarded-unit'; readonly amount: number }
@@ -46,7 +46,7 @@ export type OfficialEffect =
   | { readonly type: 'stun-unit'; readonly target: 'any' | 'own' | 'enemy'; readonly requiresTarget?: boolean }
   | { readonly type: 'immunize-unit'; readonly target: 'any' | 'own' | 'enemy' }
   | { readonly type: 'shield-unit'; readonly target: 'any' | 'own' | 'enemy'; readonly amount: number }
-  | { readonly type: 'buff-unit'; readonly target: 'any' | 'own' | 'enemy'; readonly attack: number; readonly health: number; readonly rush?: boolean; readonly attr?: string }
+  | { readonly type: 'buff-unit'; readonly target: 'any' | 'own' | 'enemy' | 'source'; readonly attack: number; readonly health: number; readonly rush?: boolean; readonly attr?: string }
   | { readonly type: 'shield-all-own'; readonly amount: number; readonly excludeSource: boolean }
   | { readonly type: 'lock-field'; readonly attr: string }
   | { readonly type: 'lock-own-attacks' }

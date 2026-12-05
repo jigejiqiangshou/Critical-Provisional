@@ -217,7 +217,7 @@ function effectTasks(
 ): RuleTask[] {
   const registrations = officialCardData(officialCard(snapshot, card.cardId)).effects ?? []
   return registrations.filter(item => item.trigger === trigger).flatMap(item => item.steps.map(effect => ({
-    type: 'effect' as const, seat, sourceId: card.id, targetId, effect, ...(response ? { response } : {}), ...(originSeat === undefined ? {} : { originSeat }), timing: item.timing ?? 'immediate',
+    type: 'effect' as const, seat, sourceId: card.id, targetId: 'target' in effect && effect.target === 'source' ? card.id : targetId, effect, ...(response ? { response } : {}), ...(originSeat === undefined ? {} : { originSeat }), timing: item.timing ?? 'immediate',
   })))
 }
 
@@ -1147,13 +1147,15 @@ function validEffectTarget(
   function flatten(effects: readonly OfficialEffect[]): OfficialEffect[] {
     return effects.flatMap(effect => effect.type === 'hand-cost' ? [effect, ...flatten(effect.onSelect)] : [effect])
   }
-  const steps = flatten(effectsFor(snapshot, card, trigger)).filter(effect =>
-    effect.type === 'damage-unit' || effect.type === 'destroy-unit' || (effect.type === 'stun-unit' && effect.requiresTarget !== false) || effect.type === 'immunize-unit' || effect.type === 'shield-unit' || effect.type === 'buff-unit' || effect.type === 'pierce-unit' || effect.type === 'dispel-unit' || effect.type === 'steal-unit')
+  const steps = flatten(effectsFor(snapshot, card, trigger)).filter(effect => {
+    if (!('target' in effect) || effect.target === 'source') return false
+    return effect.type !== 'stun-unit' || effect.requiresTarget !== false
+  })
   if (!steps.length) return targets.length === 0
   if (targets.length !== 1) return false
   const target = unitLocation(state, targets[0])
   return !!target && steps.every(effect =>
-    (effect.target === 'any' || (effect.target === 'own' ? target.seat === seat : target.seat !== seat)) &&
+    'target' in effect && (effect.target === 'any' || (effect.target === 'own' ? target.seat === seat : target.seat !== seat)) &&
     (effect.type !== 'buff-unit' || !effect.attr || officialCardData(officialCard(snapshot, target.unit.cardId)).attr === effect.attr))
 }
 

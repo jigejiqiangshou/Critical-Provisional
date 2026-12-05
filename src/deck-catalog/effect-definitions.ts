@@ -333,7 +333,7 @@ export const initialEffectDefinitions: readonly InitialEffectDefinition[] = [
   {
     cardId: 'initial:lingguang', legacyName: '朱雀·陵光',
     source: 'quote/临界·模块化·2D版.html:569 skill.effect',
-    trigger: 'skill', steps: [{ type: 'damage-unit', amount: 5, target: 'enemy' }],
+    trigger: 'skill', steps: [{ type: 'damage-unit', amount: 5, target: 'source' }],
   },
   {
     cardId: 'initial:lienyanbenxi', legacyName: '烈焰奔袭',
@@ -343,12 +343,12 @@ export const initialEffectDefinitions: readonly InitialEffectDefinition[] = [
   {
     cardId: 'initial:mengzhang', legacyName: '青龙·孟章',
     source: 'quote/临界·模块化·2D版.html:632 skill.effect',
-    trigger: 'skill', steps: [{ type: 'buff-unit', target: 'own', attack: 2, health: 2 }],
+    trigger: 'skill', steps: [{ type: 'buff-unit', target: 'source', attack: 2, health: 2 }],
   },
   {
     cardId: 'initial:jumang', legacyName: '句芒',
     source: 'quote/临界·模块化·2D版.html:633 skill.effect',
-    trigger: 'skill', steps: [{ type: 'buff-unit', target: 'own', attack: 2, health: 2 }],
+    trigger: 'skill', steps: [{ type: 'buff-unit', target: 'source', attack: 2, health: 2 }],
   },
   {
     cardId: 'initial:jumang', legacyName: '句芒',
