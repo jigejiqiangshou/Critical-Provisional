@@ -286,6 +286,7 @@ const setup = `
         if (G.selecting?.type === 'attack') doAttack(G.selecting.unitIdx, {type:'core'})
         break
       case 'useSkill': useSkill(...args); break
+      case 'sacrifice': sacrifice(...args); break
       case 'killUnit': killUnit(G.player, G.player.board[args[0]]); break
       case 'endTurn': endTurn(); break
       case 'startAiTurn': startTurn(G.ai, G.player); break
