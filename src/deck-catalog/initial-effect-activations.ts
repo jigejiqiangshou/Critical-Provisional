@@ -4,9 +4,20 @@ interface Activation {
   readonly definition: unknown
 }
 
+export interface InitialBoardPassive {
+  readonly cardId: string
+  readonly legacyName: string
+  readonly line2d: number
+  readonly line3d: number
+  readonly field: 'passive' | 'atkGrowth' | 'kw'
+  readonly passive?: unknown
+  readonly keyword?: '锋锐'
+}
+
 export interface InitialEffectActivations {
   readonly divine: Readonly<Partial<Record<string, Activation>>>
   readonly sacrifice: Readonly<Partial<Record<string, Activation>>>
+  readonly passives?: readonly InitialBoardPassive[]
 }
 
 export const activationFields = ['divine', 'sacrifice'] as const
@@ -67,4 +78,48 @@ export function verifyInitialEffectActivation(
     !sameValue(activation.definition, expected)) {
     throw new TypeError(`Unverified activation: ${source.name}.${field}`)
   }
+}
+
+const passiveTypes = new Set<unknown>(['teamHp', 'teamAtk', 'teamBuff', 'lifeDiffAura'])
+
+export function isLegacyBoardPassive(field: string, source: ActivationSource): boolean {
+  return field === 'atkGrowth' || field === 'passive' && passiveTypes.has(record(source.declaration.passive)?.type)
+}
+
+function expectedPassive(field: 'passive' | 'atkGrowth', source: ActivationSource): unknown {
+  const data = record(source.declaration[field])
+  if (!data) return undefined
+  if (field === 'atkGrowth') return { type: 'attack-growth', attr: data.attr, amount: data.n }
+  switch (data.type) {
+    case 'teamHp': return { type: 'team-health', amount: data.n }
+    case 'teamAtk': return { type: 'allied-count-attack', amount: data.n }
+    case 'teamBuff': return { type: 'team-stats', attack: data.atk, health: data.hp }
+    case 'lifeDiffAura': return { type: 'life-difference', per: data.per, cap: data.cap, deathDrawBase: 1 }
+  }
+}
+
+export function verifyInitialBoardPassives(
+  source: ActivationSource, rows: readonly InitialBoardPassive[],
+  sameValue: (actual: unknown, expected: unknown) => boolean,
+): unknown {
+  if (rows.some(row => row.legacyName !== source.name || row.line2d !== source.line2d || row.line3d !== source.line3d ||
+    !['passive', 'atkGrowth', 'kw'].includes(row.field))) throw new TypeError(`Invalid passive source: ${source.name}`)
+  const keywords = source.declaration.kw
+  const critical = Array.isArray(keywords) && keywords.includes('锋锐')
+  const keywordRows = rows.filter(row => row.field === 'kw')
+  if (keywordRows.length !== Number(critical) ||
+    keywordRows.some(row => row.keyword !== '锋锐' || row.passive !== undefined)) {
+    throw new TypeError(`Unverified passive keyword: ${source.name}`)
+  }
+  let passive: unknown
+  for (const field of ['passive', 'atkGrowth'] as const) {
+    const expected = expectedPassive(field, source)
+    const matches = rows.filter(row => row.field === field)
+    if (matches.length !== Number(expected !== undefined) ||
+      matches.some(row => row.keyword !== undefined || !sameValue(row.passive, expected))) {
+      throw new TypeError(`Unverified board passive: ${source.name}.${field}`)
+    }
+    if (expected !== undefined) passive = expected
+  }
+  return passive
 }

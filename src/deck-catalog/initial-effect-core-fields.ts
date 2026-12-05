@@ -6,7 +6,7 @@ export const legacyCoreFields = {
 } as const satisfies Record<string, keyof OfficialCardData>
 
 export const legacyAttributes = ['朱雀', '玄武', '白虎', '青龙', '中立', '百川'] as const
-export const supportedLegacyKeywords = ['突袭', '隐匿', '护盾', '穿透', '守护', '进化', '遗蜕', '过热'] as const
+export const supportedLegacyKeywords = ['突袭', '隐匿', '护盾', '穿透', '守护', '进化', '遗蜕', '过热', '锋锐', '献祭', '共鸣'] as const
 
 type CoreKey = typeof legacyCoreFields[keyof typeof legacyCoreFields] | 'skill' | 'attack' | 'health' | 'attr'
 type CoreData = Pick<OfficialCardData, CoreKey>
@@ -78,6 +78,8 @@ export function resolveInitialEffectCoreFields(
       !kw.every(word => supportedLegacyKeywords.some(keyword => keyword === word)) ||
       (kw.includes('进化') && evolveFrom === undefined) ||
       (kw.includes('护盾') && shield === undefined) ||
+      (kw.includes('献祭') && !object(declaration.sacrifice)) ||
+      (kw.includes('共鸣') && object(declaration.passive)?.type !== 'teamAtk') ||
       (kw.includes('遗蜕') && !triggers.has('death')) ||
       (kw.includes('过热') && (!positive(declaration.overheat) || !triggers.has('after-attack')))) unsupported('kw')
     data.keywords = [...kw]

@@ -4,7 +4,7 @@ import type { OfficialEffect } from '../match/official-state'
 import type { Card } from './catalog'
 import type { InitialEffectDefinition } from './effect-definitions'
 import { legacyAttributes, legacyCoreFields, resolveInitialEffectCoreFields, supportedLegacyKeywords } from './initial-effect-core-fields'
-import { activationFields, verifyInitialEffectActivation } from './initial-effect-activations'
+import { activationFields, isLegacyBoardPassive, verifyInitialBoardPassives, verifyInitialEffectActivation } from './initial-effect-activations'
 import type { InitialEffectActivations } from './initial-effect-activations'
 import legacySources from './legacy-card-sources.json'
 
@@ -89,7 +89,7 @@ function verifyTrigger(definition: InitialEffectDefinition, path: string, source
   if (field === 'passive') {
     const passive = record(source.declaration.passive)?.type
     if (passive === 'bonusCore' && trigger === 'attack-core') return
-    if (passive === 'preStrike' && trigger === 'attack-unit') return
+    if ((passive === 'preStrike' || passive === 'bonusVsShield') && trigger === 'attack-unit') return
   }
   if (field === 'onEvent') {
     const event = record(source.declaration.onEvent)
@@ -158,6 +158,10 @@ const effectParameters: Readonly<Record<string, {
   'shield-core': { required: amount },
   'bonus-core-attack': { required: amount },
   'pre-strike': { required: amount },
+  'bonus-vs-shield': { required: amount },
+  'borrow-might': { required: { draw: positive } },
+  'gathering-tide': { required: { per: positive, cap: positive } },
+  'discard-units-for-buff': { required: { min: positive, per: positive } },
   'cancel-attack': { required: {} },
   'cancel-spell': { required: {} },
   'reflect-core-damage': { required: amount },
@@ -213,10 +217,10 @@ function verifySteps(definition: InitialEffectDefinition, path: string, effects:
         throw new TypeError(`Invalid effect parameters: ${definition.legacyName}.${type}`)
       }
       const trigger = definition.trigger as string
-      if (path === 'passive' && (prefix || !['pre-strike', 'bonus-core-attack'].includes(type))) {
+      if (path === 'passive' && (prefix || !['pre-strike', 'bonus-core-attack', 'bonus-vs-shield'].includes(type))) {
         throw new TypeError(`Unsupported passive step: ${definition.legacyName}.${type}`)
       }
-      if ((type === 'pre-strike' && (path !== 'passive' || trigger !== 'attack-unit')) ||
+      if (((type === 'pre-strike' || type === 'bonus-vs-shield') && (path !== 'passive' || trigger !== 'attack-unit')) ||
           (type === 'bonus-core-attack' && (path !== 'passive' || trigger !== 'attack-core')) ||
           (type === 'cancel-attack' && !['attack-core', 'attack-unit', 'enemy-attacking'].includes(trigger)) ||
           (type === 'cancel-spell' && !['enemy-spell', 'enemy-targeted-spell'].includes(trigger)) ||
@@ -263,6 +267,8 @@ const legacyStepTypes: Readonly<Record<string, readonly string[]>> = {
   unit: ['damage-unit', 'damage-highest-enemy'], vsShieldUnit: ['damage-unit'],
   ignoreShieldAll: ['grant-attack-pierce'], chainDraw: ['register-draw-on-play'],
   summonFromDeck: ['place-unit-from-zone'], revive: ['place-unit-from-zone'], stealControl: ['steal-unit'],
+  bonusVsShield: ['bonus-vs-shield'], borrowMight: ['borrow-might'], gatheringTide: ['gathering-tide'],
+  burnFuel: ['discard-units-for-buff'],
 }
 
 const expandedLegacySteps: Readonly<Record<string, readonly string[]>> = {
@@ -306,6 +312,9 @@ function verifyStepOrigin(source: LegacySource, path: string, effect: OfficialEf
       legacy?.ignoreCondition === true && legacy.canAttack === true
   }
   if (step.type === 'steal-unit') return legacy?.n === 1 && legacy.dur === 'turnEnd'
+  if (step.type === 'borrow-might') return step.draw === legacy?.killDraw && legacy?.half === true
+  if (step.type === 'gathering-tide') return step.per === legacy?.per && step.cap === legacy?.cap
+  if (step.type === 'discard-units-for-buff') return step.min === legacy?.min && step.per === legacy?.buffPer
   if (step.type === 'search-deck') {
     const filter = record(legacy?.filter)
     if (!filter) return false
@@ -370,7 +379,8 @@ function verifyCoverage(audit: EffectAudit, source: LegacySource, registrations:
   if (!sameValue(Object.keys(audit.fields).sort(), [...source.ruleFields].sort())) {
     throw new TypeError(`Unreviewed rules field: ${source.name}`)
   }
-  const requiredSteps = source.sourceSteps.filter(({ path }) => !coreFields.has(path.split('.')[0]))
+  const isCore = (field: string) => coreFields.has(field) || isLegacyBoardPassive(field, source)
+  const requiredSteps = source.sourceSteps.filter(({ path }) => !isCore(path.split('.')[0]))
   if (!sameValue(Object.keys(audit.steps).sort(), requiredSteps.map(step => step.path).sort())) {
     throw new TypeError(`Unreviewed legacy step: ${source.name}`)
   }
@@ -400,8 +410,8 @@ function verifyCoverage(audit: EffectAudit, source: LegacySource, registrations:
     }
   }
   for (const [field, mapping] of Object.entries(audit.fields)) {
-    if (mapping.kind === 'core' && mapping.reference === field && coreFields.has(field)) continue
-    if (mapping.kind !== 'effect' || coreFields.has(field)) throw new TypeError(`Unverified core rule: ${mapping.reference}`)
+    if (mapping.kind === 'core' && mapping.reference === field && isCore(field)) continue
+    if (mapping.kind !== 'effect' || isCore(field)) throw new TypeError(`Unverified core rule: ${mapping.reference}`)
     const supplemental = field === 'fieldLock' ? 'lock-field' : field === 'selfAttackLock' ? 'lock-own-attacks'
       : field === 'overheat' ? 'damage-unit' : null
     const [trigger, type, extra] = mapping.reference.split(':')
@@ -487,6 +497,7 @@ export function validateInitialEffectAudits(
       registerId(activation.legacyName, id)
     }
   }
+  for (const passive of activations?.passives ?? []) registerId(passive.legacyName, passive.cardId)
   for (const audit of audits) {
     const source = sources.get(audit.legacyName)!
     const rows = byName.get(audit.legacyName) ?? []
@@ -503,6 +514,11 @@ export function validateInitialEffectAudits(
       if (card && !sameValue(record(officialCardData(card))?.[field], activation?.definition)) {
         throw new TypeError(`Unverified release activation: ${source.name}.${field}`)
       }
+    }
+    const passive = verifyInitialBoardPassives(source,
+      (activations?.passives ?? []).filter(row => row.cardId === audit.cardId), sameValue)
+    if (card && !sameValue(record(officialCardData(card))?.passive, passive)) {
+      throw new TypeError(`Unverified release passive: ${source.name}`)
     }
     if (card) verifyCard(card, source, approved, rows, idsByName)
     else resolveInitialEffectCoreFields(source.declaration, name => idsByName.get(name),
