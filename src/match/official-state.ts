@@ -26,13 +26,13 @@ export type OfficialEffect =
   | { readonly type: 'lock-next-ap' }
   | { readonly type: 'discard-hand'; readonly amount: number }
   | { readonly type: 'discard-all-hand' }
-  | { readonly type: 'recover-discard'; readonly amount: number; readonly kind?: 'spell' }
+  | { readonly type: 'recover-discard'; readonly amount: number; readonly kind?: 'spell'; readonly canPass?: boolean }
   | { readonly type: 'hand-cost'; readonly amount: number; readonly canPass: boolean; readonly onSelect: readonly OfficialEffect[] }
   | { readonly type: 'pay-life'; readonly amount: number | 'half' }
-  | { readonly type: 'look-pick'; readonly top: number; readonly kind?: 'unit'; readonly attr?: string }
+  | { readonly type: 'look-pick'; readonly top: number; readonly kind?: 'unit'; readonly attr?: string; readonly canPass?: boolean }
   | { readonly type: 'search-deck'; readonly amount: number; readonly kind?: 'unit' | 'spell'; readonly attr?: string;
       readonly names?: readonly string[]; readonly evoStage?: number; readonly evoStageMin?: number;
-      readonly attackMin?: number; readonly healthMin?: number; readonly keyword?: string }
+      readonly attackMin?: number; readonly healthMin?: number; readonly keyword?: string; readonly canPass?: boolean }
   | { readonly type: 'draw' | 'register-death-attack-bonus' | 'ice-draw-pick'; readonly amount: number }
   | { readonly type: 'heal-core' | 'shield-core' | 'bonus-core-attack' | 'pre-strike'; readonly amount: number }
   | { readonly type: 'cancel-attack' | 'cancel-spell' }
@@ -115,9 +115,9 @@ type ChoiceFrame =
   | { readonly kind: 'ice'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[] }
   | { readonly kind: 'discard-hand'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[]; readonly amount: number }
   | { readonly kind: 'hand-cost'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[]; readonly amount: number; readonly canPass: boolean; readonly sourceId: string; readonly targetId: string | null; readonly onSelect: readonly OfficialEffect[] }
-  | { readonly kind: 'look-pick'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[]; readonly viewedCount: number }
-  | { readonly kind: 'search-deck'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[]; readonly amount: number }
-  | { readonly kind: 'recover-discard'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[]; readonly amount: number }
+  | { readonly kind: 'look-pick'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[]; readonly viewedCount: number; readonly canPass?: boolean }
+  | { readonly kind: 'search-deck'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[]; readonly amount: number; readonly canPass?: boolean }
+  | { readonly kind: 'recover-discard'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[]; readonly amount: number; readonly canPass?: boolean }
 
 interface EffectFrame {
   queue: RuleTask[]

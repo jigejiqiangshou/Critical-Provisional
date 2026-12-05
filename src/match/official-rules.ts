@@ -350,7 +350,7 @@ function executeEffect(
     }
     case 'recover-discard': {
       const cards = player.discard.filter(card => !effect.kind || officialCard(snapshot, card.cardId).kind === effect.kind)
-      frame(state).choice = { kind: 'recover-discard', seat, cards, amount: effect.amount }
+      frame(state).choice = { kind: 'recover-discard', seat, cards, amount: effect.amount, canPass: effect.canPass === true }
       break
     }
     case 'search-deck': {
@@ -365,17 +365,17 @@ function executeEffect(
           (effect.healthMin === undefined || (candidate.kind === 'unit' && (data.health ?? -1) >= effect.healthMin)) &&
           (!effect.keyword || data.keywords?.includes(effect.keyword))
       })
-      frame(state).choice = { kind: 'search-deck', seat, cards, amount: effect.amount }
+      frame(state).choice = { kind: 'search-deck', seat, cards, amount: effect.amount, canPass: effect.canPass === true }
       break
     }
     case 'look-pick': {
       const viewed = player.deck.slice(0, effect.top)
       const candidates = viewed.filter(card => {
         const data = officialCard(snapshot, card.cardId)
-        return data.kind !== 'ace' && (!effect.kind || data.kind === effect.kind) && (!effect.attr || officialCardData(data).attr === effect.attr)
+        return (!effect.kind || data.kind === effect.kind) && (!effect.attr || officialCardData(data).attr === effect.attr)
       })
       events.push(visible('cards-looked', { seat, cards: viewed.map(card => ({ id: card.id, cardId: card.cardId })) }, seat))
-      frame(state).choice = { kind: 'look-pick', seat, cards: candidates, viewedCount: viewed.length }
+      frame(state).choice = { kind: 'look-pick', seat, cards: candidates, viewedCount: viewed.length, canPass: effect.canPass === true }
       break
     }
     case 'pay-life': {
@@ -653,7 +653,7 @@ function officialChoices(current: ChoiceFrame, snapshot: CardPoolSnapshot): Effe
     count: current.kind === 'discard-hand' || current.kind === 'hand-cost' || current.kind === 'search-deck' || current.kind === 'recover-discard' ? current.amount : 1,
     mode: current.kind === 'hand-cost' ? 'condition' : 'result',
     ordered: false,
-    canPass: current.kind === 'response' || (current.kind === 'hand-cost' && current.canPass),
+    canPass: current.kind === 'response' || ('canPass' in current && current.canPass === true),
     visibility: current.kind === 'response' || current.kind === 'discard-hand' || current.kind === 'hand-cost' || current.kind === 'look-pick' || current.kind === 'search-deck' ? 'owner' : 'public',
   }
 }
@@ -671,7 +671,7 @@ const settlement: EffectProgram<OfficialMatchState, VisibleRuleEvent> = {
           return 'choice'
         }
         if (state.effect?.queue.length) return 'task'
-        return state.effect?.deferredDeath.length ? 'flush-deferred' : 'clear'
+        return state.effect?.deferredDeath.length && !outcome(state) ? 'flush-deferred' : 'clear'
       },
     },
     'yield-entry-choice': {

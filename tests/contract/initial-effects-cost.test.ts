@@ -155,9 +155,17 @@ it.each([['烽火令', 1, '朱雀'], ['寒渊', 2, '玄武'], ['虎符', 1, '白
     const exact = await create(amount)
     const accepted = exact.propose({ kind: 'action', seat: 'A', expectedRevision: 0, action })
     if (accepted.kind !== 'accepted') throw new Error('expected automatic payment')
-    expect(accepted.match.progress.kind).toBe('active')
-    expect(accepted.match.state.seats.A.hand.map(card => card.id)).toEqual(['found'])
+    if (accepted.match.progress.kind !== 'waiting') throw new Error('expected optional result after automatic payment')
+    expect(accepted.match.progress.decision.choices).toMatchObject({ canPass: true, min: 1, max: 1 })
+    expect(accepted.match.state.seats.A.hand).toEqual([])
     expect(accepted.match.state.seats.A.discard.map(card => card.id)).toEqual(['source', ...Array.from({ length: amount }, (_, i) => `cost-${i}`)])
+    exact.confirm(accepted)
+    const pass = exact.propose({ kind: 'decision', seat: 'A', expectedRevision: 1,
+      decisionId: accepted.match.progress.decision.id, answer: { kind: 'pass' } })
+    if (pass.kind !== 'accepted') throw new Error('expected to abandon result after payment')
+    expect(pass.match.progress.kind).toBe('active')
+    expect(pass.match.state.seats.A.hand).toEqual([])
+    expect(pass.match.state.seats.A.deck.map(card => card.id)).toEqual(['found'])
     const extra = await create(amount + 1)
     const waiting = extra.propose({ kind: 'action', seat: 'A', expectedRevision: 0, action })
     if (waiting.kind !== 'accepted' || waiting.match.progress.kind !== 'waiting') throw new Error('expected decision')
@@ -166,8 +174,12 @@ it.each([['烽火令', 1, '朱雀'], ['寒渊', 2, '玄武'], ['虎符', 1, '白
     extra.confirm(waiting)
     const response = extra.propose({ kind: 'decision', seat: 'A', expectedRevision: 1, decisionId: waiting.match.progress.decision.id,
       answer: { kind: 'select', candidateIds: Array.from({ length: amount }, (_, i) => `cost-${i}`) } })
-    if (response.kind !== 'accepted') throw new Error('expected payment settlement')
-    expect(response.match.state.seats.A.hand.map(card => card.id).sort()).toEqual([`cost-${amount}`, 'found'].sort())
+    if (response.kind !== 'accepted' || response.match.progress.kind !== 'waiting') throw new Error('expected optional result')
+    extra.confirm(response)
+    const select = extra.propose({ kind: 'decision', seat: 'A', expectedRevision: 2, decisionId: response.match.progress.decision.id,
+      answer: { kind: 'select', candidateIds: ['found'] } })
+    if (select.kind !== 'accepted') throw new Error('expected selected result')
+    expect(select.match.state.seats.A.hand.map(card => card.id).sort()).toEqual([`cost-${amount}`, 'found'].sort())
   },
 )
 
