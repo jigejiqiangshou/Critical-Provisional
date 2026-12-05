@@ -265,6 +265,13 @@ const legacyStepTypes: Readonly<Record<string, readonly string[]>> = {
   summonFromDeck: ['place-unit-from-zone'], revive: ['place-unit-from-zone'], stealControl: ['steal-unit'],
 }
 
+const expandedLegacySteps: Readonly<Record<string, readonly string[]>> = {
+  bcIceToDeck: ['move-zone-cards', 'draw'],
+  bcShuChuan: ['move-zone-cards', 'draw-and-play-into-ice'],
+  deathDiscardDraw: ['hand-cost', 'draw'],
+  healShieldCore: ['heal-core', 'shield-core'],
+}
+
 function declarationAt(source: LegacySource, path: string): unknown {
   return path.split('.').reduce<unknown>((value, key) => {
     if (Array.isArray(value)) return value[Number(key)]
@@ -371,6 +378,17 @@ function verifyCoverage(audit: EffectAudit, source: LegacySource, registrations:
   for (const [path, references] of Object.entries(audit.steps)) {
     const values = typeof references === 'string' ? [references] : references
     if (!values.length) throw new TypeError(`Unimplemented legacy step: ${source.name}.${path}`)
+    const legacyType = record(declarationAt(source, path))?.type
+    const expanded = typeof legacyType === 'string' && Object.hasOwn(expandedLegacySteps, legacyType)
+      ? expandedLegacySteps[legacyType]
+      : undefined
+    if (expanded) {
+      const row = registrations.find(registration => values.every(reference => registration.steps.has(reference)))
+      const ordered = row && [...row.steps].filter(([reference]) => values.includes(reference))
+      if (!ordered || !sameValue(ordered.map(([, step]) => step.type), expanded)) {
+        throw new TypeError(`Incomplete legacy step expansion: ${source.name}.${path}`)
+      }
+    }
     for (const reference of values) {
       const row = registrations.find(row => row.steps.has(reference) &&
         (path === row.path || path.startsWith(row.path + '.')))
