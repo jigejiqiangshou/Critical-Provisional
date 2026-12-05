@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { MatchCore } from '../../src/match/core'
 import { initialEffectDefinitions } from '../../src/deck-catalog/effect-definitions'
 import { coreTargetId, createOfficialSeatState, createOfficialSnapshot, officialRules, OFFICIAL_RULES_VERSION } from '../../src/match/rules'
-import type { OfficialMatchState, OfficialUnit } from '../../src/match/rules'
+import type { JsonValue, OfficialMatchState, OfficialUnit } from '../../src/match/rules'
 import type { Card, Release } from '../../src/deck-catalog/catalog'
 
 function definition(name: string) {
@@ -606,4 +606,50 @@ it.each([true, false])('commits the deployment response ahead of the saved entry
   if (result.kind !== 'accepted') throw new Error('expected completed entry')
   expect(result.match.progress.kind).toBe('active')
   expect(result.match.state.seats.A.hand.map(card => card.id)).toEqual(['second'])
+})
+
+it.each(['cast', 'target', 'pass'] as const)('settles cast and targeted spell responses before damage (%s)', async branch => {
+  const spell = definition('离火')
+  const cast = definition('招摇')
+  const target = definition('寒鉴')
+  const cards: Card[] = [spell, cast, target].map(item => ({
+    id: item.cardId, name: item.legacyName, kind: item === spell ? 'spell' : 'trap', flagship: false,
+    data: { effects: [{ trigger: item.trigger, steps: item.steps as unknown as JsonValue }] },
+  }))
+  cards.push({ id: 'victim', name: 'victim', kind: 'unit', flagship: false, data: { health: 8 } })
+  const snapshot = createOfficialSnapshot({ id: 'spell-response', rulesVersion: OFFICIAL_RULES_VERSION, cards, presets: [] })
+  const a = createOfficialSeatState()
+  const b = createOfficialSeatState()
+  a.hand = [{ id: 'spell', cardId: spell.cardId }]
+  b.board = [{ ...unit('victim', 'victim'), hp: 8 }]
+  b.facedown = [{ id: 'cast', cardId: cast.cardId }, { id: 'target', cardId: target.cardId }]
+  const state: OfficialMatchState = { seatOrder: ['A', 'B'], seats: { A: a, B: b }, turn: 2,
+    finale: null, battleMode: false, effect: null }
+  const core = await MatchCore.create({ rules: officialRules, snapshot, state, activeSeat: 'A',
+    random: { kind: 'recorded', inputs: [], consumed: 0 } })
+  const offer = core.propose({ kind: 'action', seat: 'A', expectedRevision: 0,
+    action: { type: 'play-card', cardId: 'spell', targets: ['victim'] } })
+  if (offer.kind !== 'accepted' || offer.match.progress.kind !== 'waiting') throw new Error('expected cast response')
+  expect(offer.match.progress.decision.choices.candidates.map(candidate => candidate.id)).toEqual(['cast'])
+  expect(offer.match.state.seats.A.discard.map(card => card.id)).toEqual(['spell'])
+  core.confirm(offer)
+
+  const response = core.propose({ kind: 'decision', seat: 'B', expectedRevision: 1, decisionId: offer.match.progress.decision.id,
+    answer: branch === 'cast' ? { kind: 'select', candidateIds: ['cast'] } : { kind: 'pass' } })
+  if (response.kind !== 'accepted') throw new Error('expected cast response to settle')
+  if (branch === 'cast') {
+    expect(response.match.progress.kind).toBe('active')
+    expect(response.match.state.seats.B.board[0].hp).toBe(8)
+    expect(response.match.state.seats.B.facedown.map(card => card.id)).toEqual(['target'])
+    return
+  }
+  if (response.match.progress.kind !== 'waiting') throw new Error('expected targeted response')
+  expect(response.match.progress.decision.choices.candidates.map(candidate => candidate.id)).toEqual(['target'])
+  core.confirm(response)
+  const result = core.propose({ kind: 'decision', seat: 'B', expectedRevision: 2, decisionId: response.match.progress.decision.id,
+    answer: branch === 'target' ? { kind: 'select', candidateIds: ['target'] } : { kind: 'pass' } })
+  if (result.kind !== 'accepted') throw new Error('expected spell to settle')
+  expect(result.match.progress.kind).toBe('active')
+  expect(result.match.state.seats.B.board[0].hp).toBe(branch === 'target' ? 8 : 3)
+  expect(result.match.state.seats.B.facedown.map(card => card.id)).toEqual(branch === 'target' ? ['cast'] : ['cast', 'target'])
 })

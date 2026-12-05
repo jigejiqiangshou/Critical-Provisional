@@ -3,7 +3,9 @@ import type { CardPoolSnapshot, SeatId } from './rules'
 
 export const OFFICIAL_RULES_VERSION = '1'
 
-export type OfficialTrigger = 'play' | 'enter' | 'death' | 'skill' | 'attack-core' | 'attack-unit' | 'enemy-enter'
+export type OfficialTrigger = 'play' | 'enter' | 'death' | 'skill' | ResponseTrigger
+
+type ResponseTrigger = 'attack-core' | 'attack-unit' | 'enemy-enter' | 'enemy-spell' | 'enemy-targeted-spell' | 'enemy-attacking'
 export type OfficialEffect =
   | { readonly type: 'damage-unit'; readonly amount: number; readonly target: 'any' | 'own' | 'enemy'; readonly pierce?: boolean; readonly requiresShield?: boolean }
   | { readonly type: 'damage-all-enemies'; readonly amount: number; readonly pierce: boolean }
@@ -27,7 +29,7 @@ export type OfficialEffect =
       readonly attackMin?: number; readonly healthMin?: number; readonly keyword?: string }
   | { readonly type: 'draw' | 'register-death-attack-bonus' | 'ice-draw-pick'; readonly amount: number }
   | { readonly type: 'heal-core' | 'shield-core' | 'bonus-core-attack' | 'pre-strike'; readonly amount: number }
-  | { readonly type: 'cancel-attack' }
+  | { readonly type: 'cancel-attack' | 'cancel-spell' }
 
 type SummonCondition =
   | { readonly type: 'ownUnits'; readonly attr: string; readonly n: number }
@@ -96,11 +98,12 @@ type RuleTask =
   | { readonly type: 'death-bonuses'; readonly seat: SeatId }
   | { readonly type: 'discard-played-ice'; readonly seat: SeatId; readonly card: OfficialCardInstance }
   | { readonly type: 'resume-choice'; readonly seat: SeatId; readonly choice: ChoiceFrame }
-  | { readonly type: 'response'; readonly seat: SeatId; readonly trigger: 'attack-core' | 'attack-unit' | 'enemy-enter'; readonly targetId?: string }
+  | { readonly type: 'spell'; readonly seat: SeatId; readonly card: OfficialCardInstance; readonly targetId: string | null }
+  | { readonly type: 'response'; readonly seat: SeatId; readonly trigger: ResponseTrigger; readonly targetId?: string }
   | { readonly type: 'attack'; readonly seat: SeatId; readonly attackerId: string; readonly targetId: string }
 
 type ChoiceFrame =
-  | { readonly kind: 'response'; readonly seat: SeatId; readonly trigger: 'attack-core' | 'attack-unit' | 'enemy-enter'; readonly targetId?: string;
+  | { readonly kind: 'response'; readonly seat: SeatId; readonly trigger: ResponseTrigger; readonly targetId?: string;
       readonly cards: readonly OfficialCardInstance[] }
   | { readonly kind: 'ice'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[] }
   | { readonly kind: 'discard-hand'; readonly seat: SeatId; readonly cards: readonly OfficialCardInstance[]; readonly amount: number }
@@ -113,6 +116,7 @@ interface EffectFrame {
   queue: RuleTask[]
   deferredDeath: RuleTask[]
   cancelAttack: boolean
+  cancelSpell?: boolean
   choice: ChoiceFrame | null
 }
 

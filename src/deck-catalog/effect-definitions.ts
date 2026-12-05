@@ -455,6 +455,21 @@ export const initialEffectDefinitions: readonly InitialEffectDefinition[] = [
     source: 'quote/临界·模块化·2D版.html:562 effect',
     trigger: 'play', steps: [{ type: 'damage-unit', amount: 3, target: 'enemy' }, { type: 'draw', amount: 1 }],
   },
+  {
+    cardId: 'initial:zhaoyao', legacyName: '招摇',
+    source: 'quote/临界·模块化·2D版.html:664 trap.effect',
+    trigger: 'enemy-spell', steps: [{ type: 'cancel-spell' }],
+  },
+  {
+    cardId: 'initial:hanjian', legacyName: '寒鉴',
+    source: 'quote/临界·模块化·2D版.html:599 trap.effect',
+    trigger: 'enemy-targeted-spell', steps: [{ type: 'cancel-spell' }],
+  },
+  {
+    cardId: 'initial:bingfeng', legacyName: '冰封',
+    source: 'quote/临界·模块化·2D版.html:598 trap.effect',
+    trigger: 'enemy-attacking', steps: [{ type: 'stun-unit', target: 'enemy' }],
+  },
 ]
 
 /** Each legacy rules-bearing field needs an explicit reviewed mapping. A field

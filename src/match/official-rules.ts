@@ -29,9 +29,9 @@ export type OfficialCore = MatchCore<OfficialMatchState, PlayerAction, EffectCon
 type OfficialResolution = RuleResolution<OfficialMatchState, EffectContinuation, OfficialRuleEvent>
 
 const capabilities = Object.freeze({
-  triggers: Object.freeze(['play', 'enter', 'death', 'skill', 'attack-core', 'attack-unit', 'enemy-enter'] as const satisfies readonly OfficialTrigger[]),
+  triggers: Object.freeze(['play', 'enter', 'death', 'skill', 'attack-core', 'attack-unit', 'enemy-enter', 'enemy-spell', 'enemy-targeted-spell', 'enemy-attacking'] as const satisfies readonly OfficialTrigger[]),
   effects: Object.freeze([
-    'damage-unit', 'draw', 'register-death-attack-bonus', 'ice-draw-pick', 'cancel-attack',
+    'damage-unit', 'draw', 'register-death-attack-bonus', 'ice-draw-pick', 'cancel-attack', 'cancel-spell',
     'heal-core', 'shield-core', 'destroy-unit', 'stun-unit', 'immunize-unit', 'bonus-core-attack', 'damage-all-enemies', 'pre-strike', 'shield-unit', 'shield-all-own', 'buff-unit', 'lock-field', 'lock-own-attacks', 'lock-next-ap', 'discard-hand', 'discard-all-hand', 'look-pick', 'search-deck', 'hand-cost', 'pay-life', 'recover-discard',
   ] as const satisfies readonly OfficialEffect['type'][]),
 })
@@ -427,6 +427,9 @@ function executeEffect(
       frame(state).choice = { kind: 'ice', seat, cards }
       break
     }
+    case 'cancel-spell':
+      frame(state).cancelSpell = true
+      break
     case 'cancel-attack':
       frame(state).cancelAttack = true
       break
@@ -457,7 +460,14 @@ function performTask(context: RuleContext<OfficialMatchState>) {
         events.push(visible('death-attack-bonus', { seat: task.seat, unitId: unit.id, amount: unit.deathAttackBonus }))
       }
       break
+    case 'spell':
+      if (frame(state).cancelSpell) events.push(visible('spell-cancelled', { seat: task.seat, cardId: task.card.id }))
+      else frame(state).queue.unshift(...effectTasks(snapshot, task.seat, task.card, 'play', task.targetId)
+        .filter(step => step.type !== 'effect' || (step.effect.type !== 'lock-field' && step.effect.type !== 'lock-own-attacks')))
+      break
     case 'response': {
+      if ((task.trigger === 'enemy-targeted-spell' && frame(state).cancelSpell) ||
+          (task.trigger === 'enemy-attacking' && frame(state).cancelAttack)) break
       const cards = player.facedown.filter(card => effectsFor(snapshot, card, task.trigger).length > 0)
       if (cards.length) frame(state).choice = { kind: 'response', seat: task.seat, trigger: task.trigger,
         ...(task.targetId === undefined ? {} : { targetId: task.targetId }), cards }
@@ -762,6 +772,17 @@ function play(
   player.hand.splice(index, 1)
   if (data.oncePerTurn) player.usedCardIds.push(card.id)
   const tasks = effectTasks(snapshot, seat, instance, trigger, targetId)
+  if (card.kind === 'spell') {
+    const defender = opposingSeat(state, seat)
+    const locks = tasks.filter(step => step.type === 'effect' &&
+      (step.effect.type === 'lock-field' || step.effect.type === 'lock-own-attacks'))
+    return resolveEffects(context, state, [
+      ...locks,
+      { type: 'response', seat: defender, trigger: 'enemy-spell' },
+      ...(targetId === null ? [] : [{ type: 'response' as const, seat: defender, trigger: 'enemy-targeted-spell' as const }]),
+      { type: 'spell', seat, card: instance, targetId },
+    ], events)
+  }
   if (card.kind === 'unit' && action.type !== 'evolve' && !data.evolveFrom?.length)
     tasks.push({ type: 'response', seat: opposingSeat(state, seat), trigger: 'enemy-enter', targetId: instance.id })
   return resolveEffects(context, state, tasks, events)
@@ -793,6 +814,7 @@ function attack(
   }
   return resolveEffects(context, state, [
     { type: 'response', seat: opponent, trigger: toCore ? 'attack-core' : 'attack-unit' },
+    ...(toCore ? [] : [{ type: 'response' as const, seat: opponent, trigger: 'enemy-attacking' as const, targetId: attackerId }]),
     { type: 'attack', seat, attackerId, targetId },
   ], [])
 }
