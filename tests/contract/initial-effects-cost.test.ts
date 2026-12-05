@@ -245,7 +245,7 @@ it('terminal fatigue clears a deferred 朱雀羽 trigger', () => {
   const spell = initialEffectDefinitions.find(item => item.legacyName === '炎纹')!
   const cards: Card[] = [
     { id: victim.cardId, name: victim.legacyName, kind: 'unit', flagship: false,
-      data: { health: 1, effects: [{ trigger: victim.trigger, timing: victim.timing, steps: victim.steps }] } },
+      data: { health: 1, effects: [{ trigger: victim.trigger, ...(victim.timing ? { timing: victim.timing } : {}), steps: victim.steps }] } },
     { id: spell.cardId, name: spell.legacyName, kind: 'spell', flagship: false,
       data: { effects: [{ trigger: spell.trigger, steps: spell.steps }] } },
   ]
