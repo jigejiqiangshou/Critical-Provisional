@@ -358,4 +358,103 @@ export const supportedEffectAudits: readonly EffectAudit[] = [
     fields: { effect: { kind: 'effect', reference: 'play:discard-all-hand' }, once: { kind: 'core', reference: 'once' } },
     steps: { 'effect.0': 'play:0:discard-all-hand', 'effect.1': 'play:1:draw' },
   },
+  {
+    // Choose one discard card without passing. An empty discard still mills two.
+    legacyName: '引流',
+    cardId: 'initial:yinliu',
+    sourceDigest: 'c84008519ef8fbc241f6aee818b64120fb9128c684526494eebeb03fe8238b81',
+    approvedDefinitions: [{ trigger: 'skill', steps: [{ type: 'move-zone-cards', from: 'discard', to: 'ice', amount: 1, choose: true }, { type: 'move-zone-cards', from: 'deck', to: 'discard', amount: 2 }] }],
+    fields: { skill: { kind: 'effect', reference: 'skill:move-zone-cards' } },
+    steps: { 'skill.effect.0': 'skill:0:move-zone-cards', 'skill.effect.1': 'skill:1:move-zone-cards' },
+  },
+  {
+    // The draw precedes the mandatory ice transfer. Legacy permits covered-response cards and excludes aces.
+    legacyName: '承波',
+    cardId: 'initial:chengbo',
+    sourceDigest: 'b8b5859e9b71953ed1cc9a7c83262b8ccbf3f093a18810b858be1bbd524f89a3',
+    approvedDefinitions: [{ trigger: 'skill', steps: [{ type: 'draw', amount: 1 }, { type: 'move-zone-cards', from: 'hand', to: 'ice', amount: 1, choose: true, nonAce: true }] }],
+    fields: { skill: { kind: 'effect', reference: 'skill:draw' } },
+    steps: { 'skill.effect.0': 'skill:0:draw', 'skill.effect.1': 'skill:1:move-zone-cards' },
+  },
+  {
+    // Each surviving listener draws once. The destroyed instance can transfer to ice only once.
+    legacyName: '蓄塘',
+    cardId: 'initial:xutang',
+    sourceDigest: '8c0a056ff9e6734c65f36a2c79f79ce67031b1b36a42e5a2280654403e97b196',
+    approvedDefinitions: [{ trigger: 'skill', steps: [{ type: 'move-zone-cards', from: 'deck', to: 'ice', amount: 1 }, { type: 'draw', amount: 1 }] }, { trigger: 'own-unit-died', steps: [{ type: 'stow-dead-unit', draw: 1 }] }],
+    fields: { skill: { kind: 'effect', reference: 'skill:move-zone-cards' }, onEvent: { kind: 'effect', reference: 'own-unit-died:stow-dead-unit' } },
+    steps: { 'skill.effect.0': 'skill:0:move-zone-cards', 'skill.effect.1': 'skill:1:draw', 'onEvent.effect': 'own-unit-died:0:stow-dead-unit' },
+  },
+  {
+    // Shuffle before drawing. The legacy skill shuffles even when ice is empty.
+    legacyName: '回潮',
+    cardId: 'initial:huichao',
+    sourceDigest: 'a5d15a617d58a49c90793bb08fe750b1acee2ef85b686a13b14fc0f6194617ec',
+    approvedDefinitions: [{ trigger: 'skill', steps: [{ type: 'move-zone-cards', from: 'ice', to: 'deck', amount: 'all', shuffle: true }, { type: 'draw', amount: 2 }] }],
+    fields: { skill: { kind: 'effect', reference: 'skill:move-zone-cards' }, kw: { kind: 'core', reference: 'kw' }, evolveFrom: { kind: 'core', reference: 'evolveFrom' }, evoStage: { kind: 'core', reference: 'evoStage' } },
+    steps: { 'skill.effect': ['skill:0:move-zone-cards', 'skill:1:draw'] },
+  },
+  {
+    // This ace costs one AP and requires an opposing unit. Returned units bypass death effects.
+    legacyName: '归根',
+    cardId: 'initial:guigen',
+    sourceDigest: 'd984b70028f40559fa7d5134e57a5ab26b75549cfed9cd476b6b9ca255fffbae',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'bounce-enemy-board' }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:bounce-enemy-board' } },
+    steps: { effect: 'play:0:bounce-enemy-board' },
+  },
+  {
+    // Returning a non-ace card is a mandatory condition. The subsequent named search may be declined.
+    legacyName: '汇流',
+    cardId: 'initial:baichuan-huiliu',
+    sourceDigest: '54ef0762a41f65b3d518857b5049ebe1e6afbb913c650eef725a374fda10513d',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'move-zone-cards', from: 'hand', to: 'deck', amount: 1, choose: true, nonAce: true, shuffle: true, requiredForFollowingSteps: true }, { type: 'search-deck', canPass: true, amount: 1, names: ['输川', '引流', '承波', '蓄塘'] }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:move-zone-cards' } },
+    steps: { 'effect.0': 'play:0:move-zone-cards', 'effect.1': 'play:1:search-deck' },
+  },
+  {
+    // The optional search is limited to the four named bases.
+    legacyName: '归源',
+    cardId: 'initial:guiyuan',
+    sourceDigest: '22f7706d936a296a22832368f872d5f0b15490d90d9055e5dd304fd872a1a7b8',
+    approvedDefinitions: [{ trigger: 'play', steps: [{ type: 'search-deck', canPass: true, amount: 1, names: ['输川', '引流', '承波', '蓄塘'] }] }],
+    fields: { effect: { kind: 'effect', reference: 'play:search-deck' }, once: { kind: 'core', reference: 'once' } },
+    steps: { effect: 'play:0:search-deck' },
+  },
+  {
+    // The holder may decline. Both legacy pages reflect to the originating seat’s core when one exists.
+    legacyName: '涅槃余烬',
+    cardId: 'initial:niepanyujin',
+    sourceDigest: 'a8f6f072dcb3fbcd9245aae36affb84ee08b9ef4b985b4fe5397ddc6b25f5b0e',
+    approvedDefinitions: [{ trigger: 'core-damaged', steps: [{ type: 'reflect-core-damage', amount: 3 }] }],
+    fields: { trap: { kind: 'effect', reference: 'core-damaged:reflect-core-damage' } },
+    steps: { 'trap.effect': 'core-damaged:0:reflect-core-damage' },
+  },
+  {
+    // The face describes prevention. Both legacy paths consume a revealed response after damage with no prevention callback.
+    legacyName: '化险',
+    cardId: 'initial:huaxian',
+    sourceDigest: '6689792a1652ef3a132805f447574ad4116915450b2cb8360a097ba332055957',
+    approvedDefinitions: [{ trigger: 'core-damaged', steps: [{ type: 'prevent-core-damage', amount: 5 }] }],
+    fields: { trap: { kind: 'effect', reference: 'core-damaged:prevent-core-damage' } },
+    steps: { 'trap.effect': 'core-damaged:0:prevent-core-damage' },
+  },
+  {
+    // Both legacy paths check after either attack target. Zero discarded units keep the response covered.
+    legacyName: '焰迹',
+    cardId: 'initial:yanji',
+    sourceDigest: '452499fd441f95d38fe4170280018c332dc31afe510fb98f690ed224a1c034bc',
+    approvedDefinitions: [{ trigger: 'own-attack-settled', steps: [{ type: 'damage-core-per-discarded-unit' }] }],
+    fields: { trap: { kind: 'effect', reference: 'own-attack-settled:damage-core-per-discarded-unit' } },
+    steps: { 'trap.effect': 'own-attack-settled:0:damage-core-per-discarded-unit' },
+  },
+  {
+    // After a completed attack, the attacker takes three damage that its own shield may absorb.
+    legacyName: '螣蛇',
+    cardId: 'initial:tengshe',
+    sourceDigest: '0d0ea4696d5d32c1699ddafe04e0513a7df9c8d2a8036422b33a8aae2e6f0117',
+    approvedDefinitions: [{ trigger: 'after-attack', steps: [{ type: 'damage-unit', target: 'own', amount: 3 }] }],
+    fields: { kw: { kind: 'core', reference: 'kw' }, shield: { kind: 'core', reference: 'shield' }, overheat: { kind: 'effect', reference: 'after-attack:damage-unit' } },
+    steps: {},
+  },
 ]
