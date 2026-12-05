@@ -113,7 +113,7 @@ export const initialEffectDefinitions: readonly InitialEffectDefinition[] = [
   {
     cardId: 'initial:zhurong', legacyName: '祝融',
     source: 'quote/临界·模块化·2D版.html:570 skill.effect',
-    trigger: 'skill', steps: [{ type: 'lock-own-attacks' }, { type: 'damage-all-enemies', amount: 2, pierce: false }],
+    trigger: 'skill', steps: [{ type: 'damage-all-enemies', amount: 2, pierce: false }],
   },
   {
     cardId: 'initial:rushou', legacyName: '蓐收',
@@ -348,7 +348,12 @@ export const initialEffectDefinitions: readonly InitialEffectDefinition[] = [
   {
     cardId: 'initial:jumang', legacyName: '句芒',
     source: 'quote/临界·模块化·2D版.html:633 skill.effect',
-    trigger: 'skill', steps: [{ type: 'lock-field', attr: '青龙' }, { type: 'buff-unit', target: 'own', attack: 2, health: 2 }],
+    trigger: 'skill', steps: [{ type: 'buff-unit', target: 'own', attack: 2, health: 2 }],
+  },
+  {
+    cardId: 'initial:jumang', legacyName: '句芒',
+    source: 'quote/临界·模块化·2D版.html:633 fieldLock',
+    trigger: 'enter', steps: [{ type: 'lock-field', attr: '青龙' }],
   },
   {
     cardId: 'initial:mujia', legacyName: '木甲',
@@ -573,7 +578,7 @@ export const initialEffectDefinitions: readonly InitialEffectDefinition[] = [
   {
     cardId: 'initial:tianhuo', legacyName: '天火',
     source: 'quote/临界·模块化·2D版.html:575 trap.effect',
-    trigger: 'enemy-enter', steps: [{ type: 'damage-unit', target: 'enemy', amount: 3 }, { type: 'draw-if-killed', amount: 1 }],
+    trigger: 'enemy-enter', steps: [{ type: 'damage-unit', target: 'enemy', amount: 3 }, { type: 'draw-if-killed', amount: 1, requiresEffectQueue: true }],
   },
   {
     cardId: 'initial:jinyuan', legacyName: '烬鸢',
@@ -589,7 +594,7 @@ export const initialEffectDefinitions: readonly InitialEffectDefinition[] = [
   {
     cardId: 'initial:zhige', legacyName: '止戈',
     source: 'quote/临界·模块化·2D版.html:651 effect',
-    trigger: 'play', steps: [{ type: 'stun-unit', target: 'enemy' }],
+    trigger: 'play', steps: [{ type: 'stun-unit', target: 'enemy', requiresTarget: false }],
   },
   {
     cardId: 'initial:quanyong', legacyName: '泉涌',

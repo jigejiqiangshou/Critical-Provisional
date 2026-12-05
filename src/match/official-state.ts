@@ -35,7 +35,7 @@ export type OfficialEffect =
   | { readonly type: 'damage-core-per-discarded-unit' }
   | { readonly type: 'stow-dead-unit'; readonly draw: number }
   | { readonly type: 'damage-unit'; readonly amount: number; readonly target: 'any' | 'own' | 'enemy'; readonly pierce?: boolean; readonly requiresShield?: boolean }
-  | { readonly type: 'draw-if-killed'; readonly amount: number }
+  | { readonly type: 'draw-if-killed'; readonly amount: number; readonly requiresEffectQueue?: boolean }
   | { readonly type: 'draw-by-deck-total'; readonly base: number; readonly divisor: number; readonly cap: number }
   | { readonly type: 'draw-if-discarded-unit'; readonly amount: number }
   | { readonly type: 'buff-if-discarded-attribute'; readonly attr: string; readonly amount: number }
@@ -43,7 +43,7 @@ export type OfficialEffect =
   | { readonly type: 'dispel-unit'; readonly target: 'any' }
   | { readonly type: 'damage-all-enemies'; readonly amount: number; readonly pierce: boolean }
   | { readonly type: 'destroy-unit'; readonly target: 'any' | 'own' | 'enemy' }
-  | { readonly type: 'stun-unit'; readonly target: 'any' | 'own' | 'enemy' }
+  | { readonly type: 'stun-unit'; readonly target: 'any' | 'own' | 'enemy'; readonly requiresTarget?: boolean }
   | { readonly type: 'immunize-unit'; readonly target: 'any' | 'own' | 'enemy' }
   | { readonly type: 'shield-unit'; readonly target: 'any' | 'own' | 'enemy'; readonly amount: number }
   | { readonly type: 'buff-unit'; readonly target: 'any' | 'own' | 'enemy'; readonly attack: number; readonly health: number; readonly rush?: boolean; readonly attr?: string }
@@ -148,7 +148,7 @@ type RuleTask =
   | { readonly type: 'sacrifice'; readonly seat: SeatId; readonly sourceId: string; readonly definition: SacrificeDefinition }
   | { readonly type: 'finish-sacrifice'; readonly seat: SeatId; readonly sourceId: string }
   | { readonly type: 'effect'; readonly seat: SeatId; readonly sourceId: string;
-      readonly targetId: string | null; readonly effect: OfficialEffect; readonly originSeat?: SeatId; readonly timing?: 'immediate' | 'after-action' }
+      readonly targetId: string | null; readonly effect: OfficialEffect; readonly response?: boolean; readonly originSeat?: SeatId; readonly timing?: 'immediate' | 'after-action' }
   | { readonly type: 'life-diff-death-draw'; readonly seat: SeatId }
   | { readonly type: 'death-bonuses'; readonly seat: SeatId }
   | { readonly type: 'stow-played-ice'; readonly seat: SeatId; readonly card: OfficialCardInstance }

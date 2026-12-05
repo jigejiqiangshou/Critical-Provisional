@@ -60,6 +60,7 @@ export function activateDivine(player: DivineSeat, definition: DivineDefinition,
   for (const unit of matchingUnits(player, modifier.attr, attributeOf)) {
     unit.attackBonus += modifier.attack ?? 0
     unit.hp += modifier.health ?? 0
+    if (modifier.health) unit.healthBonus = (unit.healthBonus ?? 0) + modifier.health
     if (modifier.rush) unit.canAttack = true
     if (modifier.pierce) unit.temporaryPierce = true
   }
