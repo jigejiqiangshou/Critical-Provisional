@@ -10,8 +10,7 @@ import legacySources from './legacy-card-sources.json'
 
 export type { EffectAudit } from './initial-effect-audit'
 
-/** Source-traceable definitions under migration. This list is deliberately
- * incomplete and must not be treated as an initial release or a coverage gate. */
+/** One source-traceable effect definition for the initial card pool. */
 export interface InitialEffectDefinition {
   readonly cardId: string
   readonly legacyName: string
