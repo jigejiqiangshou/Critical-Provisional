@@ -4,9 +4,29 @@ import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Plugin, ResolvedConfig } from 'vite'
 import { defineConfig } from 'vitest/config'
+import { buildBundledInitialRelease } from './scripts/build-initial-release.ts'
 
 const htmlVersionMarker = '__CRITICAL_HOST_BUILD_VERSION__'
 const workerManifestMarker = '__CRITICAL_HOST_BUILD_MANIFEST__'
+
+function initialReleaseBuild(): Plugin {
+  const moduleId = 'virtual:critical-initial-release'
+  return {
+    name: 'critical-initial-release',
+    resolveId(id) {
+      if (id === moduleId) return '\0' + moduleId
+    },
+    async load(id) {
+      if (id !== '\0' + moduleId) return
+      if (this.environment.mode !== 'build') return 'export default undefined'
+      const release = await buildBundledInitialRelease()
+      const asset = this.emitFile({
+        type: 'asset', name: 'initial-release.json', source: JSON.stringify(release),
+      })
+      return `export default import.meta.ROLLUP_FILE_URL_${asset}`
+    },
+  }
+}
 
 function hostShellBuild(): Plugin {
   let config: ResolvedConfig
@@ -66,7 +86,7 @@ export default defineConfig({
   base: './',
   // Unknown paths, including the worker-only package entry, keep the static 404.
   appType: 'mpa',
-  plugins: [hostShellBuild()],
+  plugins: [initialReleaseBuild(), hostShellBuild()],
   build: {
     rolldownOptions: {
       input: {
