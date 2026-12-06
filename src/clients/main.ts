@@ -1,3 +1,6 @@
+import initialReleaseUrl from 'virtual:critical-initial-release'
+import { prepareInitialRelease } from '../deck-catalog/initial-release'
+import type { BundledInitialRelease } from '../deck-catalog/initial-release'
 import { getOfflineReadiness, registerHostWorker } from './offline-ready'
 
 const status = document.querySelector<HTMLOutputElement>('#offline-status')!
@@ -16,8 +19,24 @@ function showStatus(state: keyof typeof messages) {
   status.dataset.state = state
 }
 
+let preparing: Promise<boolean> | undefined
+
+function prepareBundledRelease(): Promise<boolean> {
+  if (!initialReleaseUrl) return Promise.resolve(false)
+  const url = initialReleaseUrl
+  // Multiple readiness events share one attempt. Other tabs queue before taking the catalog worker's lease.
+  preparing ??= navigator.locks.request('critical-provisional:initial-release', async () => {
+    const response = await fetch(url)
+    if (!response.ok) throw new Error('Bundled initial release is unavailable')
+    const { release } = await response.json() as BundledInitialRelease
+    await prepareInitialRelease(release)
+    return true
+  }).finally(() => { preparing = undefined })
+  return preparing
+}
+
 async function refreshReadiness() {
-  const readiness = await getOfflineReadiness()
+  const readiness = await getOfflineReadiness(prepareBundledRelease)
   showStatus(readiness.ready ? 'ready' : readiness.reason)
 }
 

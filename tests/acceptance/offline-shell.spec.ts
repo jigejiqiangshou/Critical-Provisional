@@ -15,6 +15,8 @@ const packageRoute = '__critical__/frontend-entry'
 const mime: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json',
+  '.wasm': 'application/wasm',
   '.webmanifest': 'application/manifest+json',
   '.png': 'image/png',
 }
@@ -23,7 +25,7 @@ type ProbeWindow = Window & { getOfflineReadiness: typeof getOfflineReadiness }
 
 test('ships one versioned, integrity-checked shell from the normal build', async ({ page, request }) => {
   await page.goto('/')
-  await expect(page.locator(status)).toHaveAttribute('data-state', 'initial-release-pending')
+  await expect(page.locator(status)).toHaveAttribute('data-state', 'ready')
   const version = await page.locator(buildMeta).getAttribute('content')
   expect(version).toMatch(/^[a-f0-9]{64}$/)
   const record = await page.evaluate(async () => {
@@ -37,7 +39,12 @@ test('ships one versioned, integrity-checked shell from the normal build', async
   expect(record.urls.map(url => new URL(url).pathname)).toEqual(expect.arrayContaining([
     '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png',
   ]))
-  expect(record.urls.some(url => new URL(url).pathname.startsWith('/assets/'))).toBe(true)
+  const releaseUrl = record.urls.find(url => /\/assets\/initial-release-[^/]+\.json$/.test(url))
+  expect(releaseUrl).toBeDefined()
+  const { release } = await (await request.get(releaseUrl!)).json()
+  expect(release).toMatchObject({ id: 'initial:1', rulesVersion: '1' })
+  expect(release.cards).toHaveLength(129)
+  expect(release.presets).toHaveLength(4)
   expect(record.urls.some(url => url.endsWith('.critical-ui'))).toBe(false)
   for (const url of record.urls.filter(url => !new URL(url).pathname.startsWith('/__critical__/'))) {
     const hash = createHash('sha256').update(await (await request.get(url)).body()).digest('hex')
@@ -81,7 +88,7 @@ async function serveVersions(directories: Record<Variant, string>) {
     const path = pathname === '/' ? 'index.html' : pathname.slice(1)
     const directory = resolve(directories[current])
     const file = resolve(directory, path)
-    if (!file.startsWith(directory + sep) || (current === 'missing' && path === 'icon-192.png')) {
+    if (!file.startsWith(directory + sep) || (current === 'missing' && /^assets\/initial-release-.*\.json$/.test(path))) {
       response.writeHead(404).end()
       return
     }
@@ -250,7 +257,7 @@ test('preserves a usable shell during failed upgrades and reopens the installed 
     context = await launch()
     const installer = context.pages()[0]
     await installer.goto(url)
-    await expect(installer.locator(status)).toHaveAttribute('data-state', 'initial-release-pending')
+    await expect(installer.locator(status)).toHaveAttribute('data-state', 'ready')
     const originalVersion = await installer.locator(buildMeta).getAttribute('content')
     expect(originalVersion).toMatch(/^[a-f0-9]{64}$/)
 
@@ -309,7 +316,7 @@ test('preserves a usable shell during failed upgrades and reopens the installed 
       expect(await nextWorkerState(active)).toBe('redundant')
       await active.reload()
       await expect(active.locator(buildMeta)).toHaveAttribute('content', originalVersion!)
-      await expect(active.locator(status)).toHaveAttribute('data-state', 'initial-release-pending')
+      await expect(active.locator(status)).toHaveAttribute('data-state', 'ready')
       await openCompatiblePackage(active, key)
     }
 
@@ -324,7 +331,7 @@ test('preserves a usable shell during failed upgrades and reopens the installed 
     const upgradedVersion = await upgraded.locator(buildMeta).getAttribute('content')
     expect(upgradedVersion).toMatch(/^[a-f0-9]{64}$/)
     expect(upgradedVersion).not.toBe(originalVersion)
-    await expect(upgraded.locator(status)).toHaveAttribute('data-state', 'initial-release-pending')
+    await expect(upgraded.locator(status)).toHaveAttribute('data-state', 'ready')
     await openCompatiblePackage(upgraded, key)
 
     await context.close()
@@ -335,7 +342,7 @@ test('preserves a usable shell during failed upgrades and reopens the installed 
     const cold = await openInstalledPwa(context, url)
     expect(await cold.evaluate(() => navigator.onLine)).toBe(false)
     await expect(cold.locator(buildMeta)).toHaveAttribute('content', upgradedVersion!)
-    await expect(cold.locator(status)).toHaveAttribute('data-state', 'initial-release-pending')
+    await expect(cold.locator(status)).toHaveAttribute('data-state', 'ready')
     await openCompatiblePackage(cold, key)
     const lostAsset = await cold.evaluate(async () => {
       const match = (await caches.keys()).find(key => key.endsWith(document.querySelector<HTMLMetaElement>('meta[name="critical-host-build"]')!.content))
